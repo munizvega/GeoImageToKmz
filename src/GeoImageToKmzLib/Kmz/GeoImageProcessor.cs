@@ -105,7 +105,8 @@ public class GeoImageProcessor : IGeoImageProcessor
                             }
                         });
 
-                    wgs84Paths.Add(_mapReprojector.Reproject(item.path, wgs84Directory, targetEpsg, options.Reproject, itemProgress));
+                    string inputOutputDirectory = Path.Combine(wgs84Directory, $"input_{item.index.ToString("D5", CultureInfo.InvariantCulture)}");
+                    wgs84Paths.Add(_mapReprojector.Reproject(item.path, inputOutputDirectory, targetEpsg, options.Reproject, itemProgress));
                 });
 
             detailedProgress?.Report(1.0);
@@ -302,7 +303,8 @@ public class GeoImageProcessor : IGeoImageProcessor
                             }
                         });
 
-                    wgs84Paths.Add(_mapReprojector.Reproject(item.path, wgs84Directory, targetEpsg, options.Reproject, itemProgress));
+                    string inputOutputDirectory = Path.Combine(wgs84Directory, $"input_{item.index.ToString("D5", CultureInfo.InvariantCulture)}");
+                    wgs84Paths.Add(_mapReprojector.Reproject(item.path, inputOutputDirectory, targetEpsg, options.Reproject, itemProgress));
                 });
 
             detailedProgress?.Report(1.0);

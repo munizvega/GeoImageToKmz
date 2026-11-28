@@ -25,7 +25,11 @@ public sealed class MapLayer
     public double[] GeoTransform { get; } = new double[6];
     public string ProjectionWkt { get; }
     public string ProjectionName { get; }
-    public GeoExtent Extent { get; }
+    public string? DisplayProjectionWkt { get; private set; }
+    public double[] DisplayGeoTransform { get; } = new double[6];
+    public int DisplayPixelWidth { get; private set; }
+    public int DisplayPixelHeight { get; private set; }
+    public GeoExtent Extent { get; private set; }
     public double QualityScore { get; }
 
     public bool IsVisible { get; set; } = true;
@@ -82,7 +86,100 @@ public sealed class MapLayer
         ProjectionWkt = GdalHelper.GetProjectionWkt(dataset);
         ProjectionName = ExtractProjectionName(ProjectionWkt);
         Extent = CalculateExtent(GeoTransform, PixelWidth, PixelHeight);
+        Array.Copy(GeoTransform, DisplayGeoTransform, GeoTransform.Length);
+        DisplayPixelWidth = PixelWidth;
+        DisplayPixelHeight = PixelHeight;
+        DisplayProjectionWkt = ProjectionWkt;
         QualityScore = GdalHelper.CalculateQualityScore(dataset);
+    }
+
+    public void ConfigureDisplayProjection(string? targetProjectionWkt)
+    {
+        DisplayProjectionWkt = string.IsNullOrWhiteSpace(targetProjectionWkt) ? ProjectionWkt : targetProjectionWkt;
+        if (string.IsNullOrWhiteSpace(ProjectionWkt) || string.IsNullOrWhiteSpace(DisplayProjectionWkt))
+        {
+            ResetDisplayGeometry();
+            return;
+        }
+
+        using Dataset sourceDataset = GdalHelper.OpenDataset(FilePath, Access.GA_ReadOnly)
+                                     ?? throw new InvalidOperationException($"Could not open source image '{FilePath}'.");
+        Dataset displayDataset = CreateDisplayDataset(sourceDataset, out string? virtualPath);
+        try
+        {
+            displayDataset.GetGeoTransform(DisplayGeoTransform);
+            DisplayPixelWidth = displayDataset.RasterXSize;
+            DisplayPixelHeight = displayDataset.RasterYSize;
+            Extent = CalculateExtent(DisplayGeoTransform, DisplayPixelWidth, DisplayPixelHeight);
+        }
+        finally
+        {
+            if (!ReferenceEquals(displayDataset, sourceDataset))
+            {
+                displayDataset.Dispose();
+            }
+
+            if (virtualPath != null)
+            {
+                Gdal.Unlink(virtualPath);
+            }
+        }
+    }
+
+    internal Dataset CreateDisplayDataset(Dataset sourceDataset, out string? virtualPath)
+    {
+        virtualPath = null;
+        if (string.IsNullOrWhiteSpace(ProjectionWkt) || string.IsNullOrWhiteSpace(DisplayProjectionWkt))
+        {
+            return sourceDataset;
+        }
+
+        using SpatialReference sourceSrs = new SpatialReference(ProjectionWkt);
+        sourceSrs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
+        using SpatialReference displaySrs = new SpatialReference(DisplayProjectionWkt);
+        displaySrs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
+        if (sourceSrs.IsSame(displaySrs, null) != 0)
+        {
+            return sourceDataset;
+        }
+
+        virtualPath = $"/vsimem/geowarp-{Id}-{Guid.NewGuid():N}.vrt";
+        try
+        {
+            using GDALWarpAppOptions warpOptions = new(["-of", "VRT", "-t_srs", DisplayProjectionWkt, "-dstalpha", "-r", "bilinear"]);
+            return Gdal.Warp(virtualPath, [sourceDataset], warpOptions, null, null)
+                   ?? throw new InvalidOperationException($"Could not reproject '{FilePath}' for display.");
+        }
+        catch
+        {
+            Gdal.Unlink(virtualPath);
+            virtualPath = null;
+            throw;
+        }
+    }
+
+    internal (double Px, double Py) DisplayGeoToPixel(double x, double y)
+    {
+        double det = (DisplayGeoTransform[1] * DisplayGeoTransform[5]) - (DisplayGeoTransform[2] * DisplayGeoTransform[4]);
+        if (Math.Abs(det) < 1e-12)
+        {
+            return (0, 0);
+        }
+
+        double dx = x - DisplayGeoTransform[0];
+        double dy = y - DisplayGeoTransform[3];
+
+        double px = ((dx * DisplayGeoTransform[5]) - (dy * DisplayGeoTransform[2])) / det;
+        double py = ((DisplayGeoTransform[1] * dy) - (DisplayGeoTransform[4] * dx)) / det;
+        return (px, py);
+    }
+
+    private void ResetDisplayGeometry()
+    {
+        Array.Copy(GeoTransform, DisplayGeoTransform, GeoTransform.Length);
+        DisplayPixelWidth = PixelWidth;
+        DisplayPixelHeight = PixelHeight;
+        Extent = CalculateExtent(DisplayGeoTransform, DisplayPixelWidth, DisplayPixelHeight);
     }
 
     public (double X, double Y) PixelToGeo(double px, double py)
@@ -110,15 +207,25 @@ public sealed class MapLayer
 
     private static GeoExtent CalculateExtent(double[] gt, int width, int height)
     {
-        double x1 = gt[0];
-        double y1 = gt[3];
-        double x2 = gt[0] + (width * gt[1]) + (height * gt[2]);
-        double y2 = gt[3] + (width * gt[4]) + (height * gt[5]);
+        double[] x =
+        [
+            gt[0],
+            gt[0] + (width * gt[1]),
+            gt[0] + (height * gt[2]),
+            gt[0] + (width * gt[1]) + (height * gt[2])
+        ];
+        double[] y =
+        [
+            gt[3],
+            gt[3] + (width * gt[4]),
+            gt[3] + (height * gt[5]),
+            gt[3] + (width * gt[4]) + (height * gt[5])
+        ];
 
-        double minX = Math.Min(x1, x2);
-        double maxX = Math.Max(x1, x2);
-        double minY = Math.Min(y1, y2);
-        double maxY = Math.Max(y1, y2);
+        double minX = x.Min();
+        double maxX = x.Max();
+        double minY = y.Min();
+        double maxY = y.Max();
 
         if (maxX <= minX)
         {

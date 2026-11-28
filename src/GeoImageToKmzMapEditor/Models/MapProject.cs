@@ -37,6 +37,7 @@ public sealed class MapProject
     public event EventHandler? DirtyChanged;
 
     public string? FilePath { get; set; }
+    public string? DisplayProjectionWkt { get; private set; }
 
     public List<MapLayer> Layers { get; } = new();
     public List<MapTrack> Tracks { get; } = new();
@@ -45,9 +46,10 @@ public sealed class MapProject
     public MapTreeItem TracksFolderItem { get; }
     public MapTreeItem MapsFolderItem { get; }
 
-    public MapProject(string name)
+    public MapProject(string name, string? displayProjectionWkt = null)
     {
         _name = string.IsNullOrWhiteSpace(name) ? Strings.ProjectDefaultTitle : name;
+        DisplayProjectionWkt = string.IsNullOrWhiteSpace(displayProjectionWkt) ? null : displayProjectionWkt;
 
         RootTreeItem = new MapTreeItem(DisplayName, MapTreeItemType.Project)
         {
@@ -75,7 +77,19 @@ public sealed class MapProject
 
     public string? GetProjectionWkt()
     {
-        return Layers.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l.ProjectionWkt))?.ProjectionWkt;
+        return DisplayProjectionWkt;
+    }
+
+    public void ConfigureLayer(MapLayer layer)
+    {
+        ArgumentNullException.ThrowIfNull(layer);
+
+        if (string.IsNullOrWhiteSpace(DisplayProjectionWkt) && !string.IsNullOrWhiteSpace(layer.ProjectionWkt))
+        {
+            DisplayProjectionWkt = layer.ProjectionWkt;
+        }
+
+        layer.ConfigureDisplayProjection(DisplayProjectionWkt);
     }
 
     public void AddLayer(MapLayer layer)
@@ -84,6 +98,7 @@ public sealed class MapProject
 
         if (!Layers.Contains(layer))
         {
+            ConfigureLayer(layer);
             layer.ZIndex = Layers.Count;
             Layers.Add(layer);
 

@@ -6,6 +6,7 @@ public sealed class MapProjectData
 {
     public int Version { get; set; } = 1;
     public string Name { get; set; } = Strings.ProjectDefaultTitle;
+    public string? DisplayProjectionWkt { get; set; }
     public List<MapProjectLayerData> Layers { get; set; } = new();
     public List<MapProjectTrackData> Tracks { get; set; } = new();
     public MapProjectTreeItemData? RootTreeItem { get; set; }

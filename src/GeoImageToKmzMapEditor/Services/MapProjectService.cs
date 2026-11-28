@@ -223,7 +223,7 @@ public sealed class MapProjectService : IMapProjectService
             return project.Tracks.First(t => string.Equals(t.FilePath, fullPath, StringComparison.OrdinalIgnoreCase));
         }
 
-        string? projWkt = project.GetProjectionWkt() ?? GetFirstAvailableProjectionWkt();
+        string? projWkt = project.GetProjectionWkt();
 
         MapTrack? track = await Task.Run(() =>
         {
@@ -315,6 +315,7 @@ public sealed class MapProjectService : IMapProjectService
 
         foreach (MapLayer layer in loadedLayers)
         {
+            project.ConfigureLayer(layer);
             layer.ZIndex = project.Layers.Count;
             project.Layers.Add(layer);
 
@@ -498,6 +499,7 @@ public sealed class MapProjectService : IMapProjectService
         {
             Version = 1,
             Name = target.Name,
+            DisplayProjectionWkt = target.DisplayProjectionWkt,
             Layers = target.Layers.Select(l => new MapProjectLayerData
             {
                 FilePath = l.FilePath,
@@ -552,7 +554,7 @@ public sealed class MapProjectService : IMapProjectService
             ? projectData.Name
             : Path.GetFileNameWithoutExtension(fullPath);
 
-        MapProject project = new(projName)
+        MapProject project = new(projName, projectData.DisplayProjectionWkt)
         {
             FilePath = fullPath
         };
@@ -572,6 +574,7 @@ public sealed class MapProjectService : IMapProjectService
                         Opacity = layerData.Opacity,
                         ZIndex = layerData.ZIndex
                     };
+                    project.ConfigureLayer(layer);
                     project.Layers.Add(layer);
                     loadedLayers[layer.FilePath] = layer;
                 }
@@ -583,7 +586,7 @@ public sealed class MapProjectService : IMapProjectService
         }
 
         // Load tracks
-        string? projWkt = project.GetProjectionWkt() ?? GetFirstAvailableProjectionWkt();
+        string? projWkt = project.GetProjectionWkt();
         Dictionary<string, MapTrack> loadedTracks = new(StringComparer.OrdinalIgnoreCase);
         foreach (MapProjectTrackData trackData in projectData.Tracks)
         {
@@ -856,11 +859,6 @@ public sealed class MapProjectService : IMapProjectService
         {
             // Ignore deletion error
         }
-    }
-
-    private string? GetFirstAvailableProjectionWkt()
-    {
-        return _projects.Select(p => p.GetProjectionWkt()).FirstOrDefault(w => !string.IsNullOrWhiteSpace(w));
     }
 
     private static void UpdateZIndices(MapProject project)

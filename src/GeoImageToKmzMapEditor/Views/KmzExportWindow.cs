@@ -23,7 +23,6 @@ using GeoImageToKmzMapEditor.Resources;
 using GeoImageToKmzMapEditor.Services;
 using GeoImageToKmzMapEditor.ViewModels;
 
-using Point = GeoImageToKmzLib.Geometry.Point;
 using Rect = GeoImageToKmzLib.Geometry.Rect;
 
 namespace GeoImageToKmzMapEditor.Views;
@@ -696,12 +695,7 @@ public sealed class KmzExportWindow : Window
                 {
                     ct.ThrowIfCancellationRequested();
 
-                    string? projectionWkt = _mainVm.ProjectService.ActiveProject?.Layers.FirstOrDefault()?.ProjectionWkt
-                        ?? _mainVm.ProjectService.Layers.FirstOrDefault()?.ProjectionWkt;
-
-                    List<Rect> wgs84Tiles = selectedTilesSnapshot
-                        .Select(extent => GeoExtentToWgs84Rect(extent, projectionWkt))
-                        .ToList();
+                    List<Rect> wgs84Tiles = _mainVm.Export.ConvertTilesToWgs84(selectedTilesSnapshot).ToList();
 
                     GeoImageProcessor processor = new(
                         new GeoImageResizer(),
@@ -755,44 +749,4 @@ public sealed class KmzExportWindow : Window
         }
     }
 
-    private static Rect GeoExtentToWgs84Rect(GeoExtent extent, string? projectionWkt)
-    {
-        if (string.IsNullOrWhiteSpace(projectionWkt))
-        {
-            return new Rect(new Point(extent.MinX, extent.MaxY), new Point(extent.MaxX, extent.MinY));
-        }
-
-        try
-        {
-            using OSGeo.OSR.SpatialReference sourceSrs = new(projectionWkt);
-            sourceSrs.SetAxisMappingStrategy(OSGeo.OSR.AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
-
-            using OSGeo.OSR.SpatialReference wgs84 = new("");
-            wgs84.ImportFromEPSG(4326);
-            wgs84.SetAxisMappingStrategy(OSGeo.OSR.AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
-
-            using OSGeo.OSR.CoordinateTransformation transform = new(sourceSrs, wgs84);
-
-            double[] p1 = [extent.MinX, extent.MaxY, 0];
-            double[] p2 = [extent.MaxX, extent.MaxY, 0];
-            double[] p3 = [extent.MaxX, extent.MinY, 0];
-            double[] p4 = [extent.MinX, extent.MinY, 0];
-
-            transform.TransformPoint(p1);
-            transform.TransformPoint(p2);
-            transform.TransformPoint(p3);
-            transform.TransformPoint(p4);
-
-            double minLon = Math.Min(Math.Min(p1[0], p2[0]), Math.Min(p3[0], p4[0]));
-            double maxLon = Math.Max(Math.Max(p1[0], p2[0]), Math.Max(p3[0], p4[0]));
-            double minLat = Math.Min(Math.Min(p1[1], p2[1]), Math.Min(p3[1], p4[1]));
-            double maxLat = Math.Max(Math.Max(p1[1], p2[1]), Math.Max(p3[1], p4[1]));
-
-            return new Rect(new Point(minLon, maxLat), new Point(maxLon, minLat));
-        }
-        catch
-        {
-            return new Rect(new Point(extent.MinX, extent.MaxY), new Point(extent.MaxX, extent.MinY));
-        }
-    }
 }

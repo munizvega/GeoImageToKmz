@@ -16,19 +16,32 @@ public sealed class GdalRasterRenderer : IGeoRasterRenderer, IDisposable
 
     private sealed class CachedDatasetEntry : IDisposable
     {
+        public Dataset SourceDataset { get; }
         public Dataset Dataset { get; }
+        private readonly string? _virtualPath;
         public object SyncLock { get; } = new();
 
-        public CachedDatasetEntry(Dataset dataset)
+        public CachedDatasetEntry(Dataset sourceDataset, Dataset dataset, string? virtualPath)
         {
+            SourceDataset = sourceDataset;
             Dataset = dataset;
+            _virtualPath = virtualPath;
         }
 
         public void Dispose()
         {
             lock (SyncLock)
             {
-                Dataset.Dispose();
+                if (!ReferenceEquals(SourceDataset, Dataset))
+                {
+                    Dataset.Dispose();
+                }
+
+                SourceDataset.Dispose();
+                if (_virtualPath != null)
+                {
+                    Gdal.Unlink(_virtualPath);
+                }
             }
         }
     }
@@ -78,26 +91,44 @@ public sealed class GdalRasterRenderer : IGeoRasterRenderer, IDisposable
         }, cancellationToken);
     }
 
-    private CachedDatasetEntry? GetOrCreateDataset(string filePath)
+    private CachedDatasetEntry? GetOrCreateDataset(MapLayer layer)
     {
-        if (_datasetCache.TryGetValue(filePath, out var entry))
+        if (_datasetCache.TryGetValue(layer.Id, out CachedDatasetEntry? entry))
         {
             return entry;
         }
 
+        Dataset? sourceDataset = null;
+        string? virtualPath = null;
         try
         {
-            var ds = GdalHelper.OpenDataset(filePath, Access.GA_ReadOnly);
-            if (ds == null)
+            sourceDataset = GdalHelper.OpenDataset(layer.FilePath, Access.GA_ReadOnly);
+            if (sourceDataset == null)
             {
                 return null;
             }
 
-            var newEntry = new CachedDatasetEntry(ds);
-            return _datasetCache.GetOrAdd(filePath, newEntry);
+            Dataset dataset = layer.CreateDisplayDataset(sourceDataset, out virtualPath);
+            CachedDatasetEntry newEntry = new(sourceDataset, dataset, virtualPath);
+            sourceDataset = null;
+            virtualPath = null;
+
+            if (_datasetCache.TryAdd(layer.Id, newEntry))
+            {
+                return newEntry;
+            }
+
+            newEntry.Dispose();
+            return _datasetCache.TryGetValue(layer.Id, out entry) ? entry : null;
         }
         catch
         {
+            sourceDataset?.Dispose();
+            if (virtualPath != null)
+            {
+                Gdal.Unlink(virtualPath);
+            }
+
             return null;
         }
     }
@@ -201,18 +232,18 @@ public sealed class GdalRasterRenderer : IGeoRasterRenderer, IDisposable
         }
 
         // Raster source rect
-        var (pX1, pY1) = layer.GeoToPixel(inter.MinX, inter.MaxY);
-        var (pX2, pY2) = layer.GeoToPixel(inter.MaxX, inter.MinY);
+        var (pX1, pY1) = layer.DisplayGeoToPixel(inter.MinX, inter.MaxY);
+        var (pX2, pY2) = layer.DisplayGeoToPixel(inter.MaxX, inter.MinY);
 
         int srcX = (int)Math.Floor(Math.Min(pX1, pX2));
         int srcY = (int)Math.Floor(Math.Min(pY1, pY2));
         int srcRight = (int)Math.Ceiling(Math.Max(pX1, pX2));
         int srcBottom = (int)Math.Ceiling(Math.Max(pY1, pY2));
 
-        srcX = Math.Clamp(srcX, 0, layer.PixelWidth - 1);
-        srcY = Math.Clamp(srcY, 0, layer.PixelHeight - 1);
-        int srcW = Math.Clamp(srcRight - srcX, 1, layer.PixelWidth - srcX);
-        int srcH = Math.Clamp(srcBottom - srcY, 1, layer.PixelHeight - srcY);
+        srcX = Math.Clamp(srcX, 0, layer.DisplayPixelWidth - 1);
+        srcY = Math.Clamp(srcY, 0, layer.DisplayPixelHeight - 1);
+        int srcW = Math.Clamp(srcRight - srcX, 1, layer.DisplayPixelWidth - srcX);
+        int srcH = Math.Clamp(srcBottom - srcY, 1, layer.DisplayPixelHeight - srcY);
 
         if (srcW <= 0 || srcH <= 0)
         {
@@ -221,7 +252,7 @@ public sealed class GdalRasterRenderer : IGeoRasterRenderer, IDisposable
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var cached = GetOrCreateDataset(layer.FilePath);
+        var cached = GetOrCreateDataset(layer);
         if (cached == null)
         {
             return false;
