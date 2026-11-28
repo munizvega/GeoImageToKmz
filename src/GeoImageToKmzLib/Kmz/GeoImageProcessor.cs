@@ -7,6 +7,7 @@ using System.Xml;
 using System.Xml.Linq;
 
 using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.ImageTools;
 using GeoImageToKmzLib.ImageTools.Brighteners;
 using GeoImageToKmzLib.ImageTools.Exporters;
 using GeoImageToKmzLib.ImageTools.GeoTransforming;
@@ -16,6 +17,7 @@ using GeoImageToKmzLib.ImageTools.Splitters;
 using GeoImageToKmzLib.Resources;
 
 using OSGeo.GDAL;
+using OSGeo.OSR;
 
 namespace GeoImageToKmzLib.Kmz;
 
@@ -245,21 +247,41 @@ public class GeoImageProcessor : IGeoImageProcessor
 
         try
         {
-            double unionMinX = selectedTilesList.Min(t => Math.Min(t.TopLeft.X, t.BottomRight.X));
-            double unionMaxX = selectedTilesList.Max(t => Math.Max(t.TopLeft.X, t.BottomRight.X));
-            double unionMinY = selectedTilesList.Min(t => Math.Min(t.TopLeft.Y, t.BottomRight.Y));
-            double unionMaxY = selectedTilesList.Max(t => Math.Max(t.TopLeft.Y, t.BottomRight.Y));
-            Rect unionCropRect = new(new Point(unionMinX, unionMaxY), new Point(unionMaxX, unionMinY));
+            using SpatialReference wgs84Srs = new SpatialReference(string.Empty);
+            wgs84Srs.ImportFromEPSG(4326);
+            wgs84Srs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
+
+            List<string> relevantInputFilePaths = [];
+#pragma warning disable CA2000 // GDAL datasets are disposed by the using block below.
+            foreach (string inputPath in inputFilePathsList)
+            {
+                using (Dataset sourceDataset = GdalHelper.OpenDataset(inputPath, Access.GA_ReadOnly)
+                                                ?? throw new InvalidOperationException($"Could not open source image '{inputPath}'."))
+                {
+                    RasterBounds bounds = GetWgs84Bounds(sourceDataset, wgs84Srs);
+                    if (selectedTilesList.Any(bounds.Intersects))
+                    {
+                        relevantInputFilePaths.Add(inputPath);
+                    }
+                }
+            }
+#pragma warning restore CA2000
+
+            if (relevantInputFilePaths.Count == 0)
+            {
+                // Retain a source so selected tiles with no coverage can still be emitted as blank tiles.
+                relevantInputFilePaths.Add(inputFilePathsList[0]);
+            }
 
             ConcurrentBag<string> wgs84Paths = new();
             ReportProgress(progress, progressReport, ConversionProgressReport.ReprojectingImages());
 
-            int totalInputs = inputFilePathsList.Count;
+            int totalInputs = relevantInputFilePaths.Count;
             double[] reprojectionProgress = new double[totalInputs];
             object progressLock = new();
 
             Parallel.ForEach(
-                inputFilePathsList.Select((path, index) => (path, index)),
+                relevantInputFilePaths.Select((path, index) => (path, index)),
                 new ParallelOptions { CancellationToken = cancellationToken },
                 item =>
                 {
@@ -286,13 +308,8 @@ public class GeoImageProcessor : IGeoImageProcessor
             detailedProgress?.Report(1.0);
             string[] wgs84 = wgs84Paths.ToArray();
 
-            string merged = Path.Combine(runDirectory, "merged.tif");
             cancellationToken.ThrowIfCancellationRequested();
             ReportProgress(progress, progressReport, ConversionProgressReport.MergingImages());
-            _imageMerger.Merge(wgs84, merged, options.Merge with { CropRect = unionCropRect }, detailedProgress);
-
-            cancellationToken.ThrowIfCancellationRequested();
-            ReportProgress(progress, progressReport, ConversionProgressReport.SplittingTiles());
             string tilesDirectory = Path.Combine(runDirectory, "tiles");
             Directory.CreateDirectory(tilesDirectory);
 
@@ -300,38 +317,83 @@ public class GeoImageProcessor : IGeoImageProcessor
             List<string> tiles = new();
             int totalSelected = selectedTilesList.Count;
 
-            using (Dataset mergedDataset = Gdal.Open(merged, Access.GA_ReadOnly) ?? throw new InvalidOperationException($"Could not open merged image '{merged}'."))
+            List<(Dataset Dataset, RasterBounds Bounds, double Quality)> sourceDatasets = [];
+            try
             {
+                // Dataset ownership moves into this collection and is released by the enclosing finally block.
+                #pragma warning disable CA2000
+                foreach (string sourcePath in wgs84)
+                {
+                    Dataset? sourceDataset = null;
+                    try
+                    {
+                        sourceDataset = Gdal.Open(sourcePath, Access.GA_ReadOnly)
+                                        ?? throw new InvalidOperationException($"Could not open source image '{sourcePath}'.");
+                        sourceDatasets.Add((sourceDataset, GetWgs84Bounds(sourceDataset, wgs84Srs), GdalHelper.CalculateQualityScore(sourceDataset)));
+                        sourceDataset = null;
+                    }
+                    finally
+                    {
+                        sourceDataset?.Dispose();
+                    }
+                }
+                #pragma warning restore CA2000
+
+                sourceDatasets = sourceDatasets.OrderBy(source => source.Quality).ToList();
+                cancellationToken.ThrowIfCancellationRequested();
+                ReportProgress(progress, progressReport, ConversionProgressReport.SplittingTiles());
+
                 for (int i = 0; i < totalSelected; i++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     Rect tileRect = selectedTilesList[i];
                     string tilePath = Path.Combine(tilesDirectory, $"tile_{i:D5}.tif");
 
-                    double tMinX = Math.Min(tileRect.TopLeft.X, tileRect.BottomRight.X);
-                    double tMaxX = Math.Max(tileRect.TopLeft.X, tileRect.BottomRight.X);
-                    double tMinY = Math.Min(tileRect.TopLeft.Y, tileRect.BottomRight.Y);
-                    double tMaxY = Math.Max(tileRect.TopLeft.Y, tileRect.BottomRight.Y);
+                    Dataset[] tileSources = sourceDatasets
+                        .Where(source => source.Bounds.Intersects(tileRect))
+                        .Select(source => source.Dataset)
+                        .ToArray();
 
-                    string[] warpParams =
+                    if (tileSources.Length == 0)
+                    {
+                        // Keep the requested tile output even when no source covers it.
+                        tileSources = [sourceDatasets[0].Dataset];
+                    }
+
+                    List<string> warpParams = (options.Merge with { CropRect = tileRect }).ToParameters().ToList();
+                    int mergeMemoryIndex = warpParams.IndexOf("-wm");
+                    if (mergeMemoryIndex >= 0)
+                    {
+                        warpParams.RemoveRange(mergeMemoryIndex, 2);
+                    }
+
+                    warpParams.AddRange(
                     [
-                        "-te", tMinX.ToString(CultureInfo.InvariantCulture),
-                        tMinY.ToString(CultureInfo.InvariantCulture),
-                        tMaxX.ToString(CultureInfo.InvariantCulture),
-                        tMaxY.ToString(CultureInfo.InvariantCulture),
-                        "-te_srs", "EPSG:4326",
                         "-ts", tileSize.ToString(CultureInfo.InvariantCulture),
                         tileSize.ToString(CultureInfo.InvariantCulture),
                         "-r", options.Reproject.ResamplingMethod ?? "cubicspline",
                         "-wm", options.Reproject.WarpMemory.ToString(CultureInfo.InvariantCulture)
-                    ];
+                    ]);
 
-                    using GDALWarpAppOptions warpAppOptions = new(warpParams);
-                    using Dataset tileDataset = Gdal.Warp(tilePath, [mergedDataset], warpAppOptions, null, null)
+                    using GDALWarpAppOptions warpAppOptions = new(warpParams.ToArray());
+                    Gdal.GDALProgressFuncDelegate progressCallback = (complete, _, _) =>
+                    {
+                        detailedProgress?.Report((i + Math.Clamp(complete, 0d, 1d)) / totalSelected);
+                        return 1;
+                    };
+
+                    using Dataset tileDataset = Gdal.Warp(tilePath, tileSources, warpAppOptions, progressCallback, null)
                         ?? throw new InvalidOperationException($"Could not extract tile '{tilePath}'.");
 
                     tiles.Add(tilePath);
                     detailedProgress?.Report((double)(i + 1) / totalSelected);
+                }
+            }
+            finally
+            {
+                foreach ((Dataset dataset, _, _) in sourceDatasets)
+                {
+                    dataset.Dispose();
                 }
             }
 
@@ -432,6 +494,73 @@ public class GeoImageProcessor : IGeoImageProcessor
         return 0.01;
     }
 
+    private static RasterBounds GetWgs84Bounds(Dataset dataset, SpatialReference wgs84Srs)
+    {
+        double[] geoTransform = new double[6];
+        dataset.GetGeoTransform(geoTransform);
+
+        string projection = GdalHelper.GetProjectionWkt(dataset);
+        if (string.IsNullOrWhiteSpace(projection))
+        {
+            if (Math.Abs(geoTransform[0]) > 180 || Math.Abs(geoTransform[3]) > 90)
+            {
+                throw new InvalidOperationException("The image has no source coordinate system.");
+            }
+
+            wgs84Srs.ExportToWkt(out projection, null);
+        }
+
+        using SpatialReference sourceSrs = new SpatialReference(projection);
+        sourceSrs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
+
+        using CoordinateTransformation? toWgs84 = sourceSrs.IsSame(wgs84Srs, null) != 0
+            ? null
+            : new CoordinateTransformation(sourceSrs, wgs84Srs);
+
+        double minX = double.PositiveInfinity;
+        double maxX = double.NegativeInfinity;
+        double minY = double.PositiveInfinity;
+        double maxY = double.NegativeInfinity;
+        const int boundarySteps = 16;
+
+        for (int step = 0; step <= boundarySteps; step++)
+        {
+            double fraction = (double)step / boundarySteps;
+            AddPoint(fraction * dataset.RasterXSize, 0);
+            AddPoint(fraction * dataset.RasterXSize, dataset.RasterYSize);
+            AddPoint(0, fraction * dataset.RasterYSize);
+            AddPoint(dataset.RasterXSize, fraction * dataset.RasterYSize);
+
+            void AddPoint(double pixel, double line)
+            {
+                double[] point =
+                [
+                    geoTransform[0] + (pixel * geoTransform[1]) + (line * geoTransform[2]),
+                    geoTransform[3] + (pixel * geoTransform[4]) + (line * geoTransform[5]),
+                    0
+                ];
+
+                toWgs84?.TransformPoint(point);
+                if (!double.IsFinite(point[0]) || !double.IsFinite(point[1]))
+                {
+                    return;
+                }
+
+                minX = Math.Min(minX, point[0]);
+                maxX = Math.Max(maxX, point[0]);
+                minY = Math.Min(minY, point[1]);
+                maxY = Math.Max(maxY, point[1]);
+            }
+        }
+
+        if (!double.IsFinite(minX) || !double.IsFinite(minY) || !double.IsFinite(maxX) || !double.IsFinite(maxY))
+        {
+            throw new InvalidOperationException("Could not determine the source image bounds in WGS84.");
+        }
+
+        return new RasterBounds(minX, minY, maxX, maxY);
+    }
+
     private void ValidateConstructorParameters(IImageResizer imageResizer, IImageMerger imageMerger,
         IImageSplitter imageSplitter, IMapReprojector mapReprojector, IJpegExporter jpegExporter)
     {
@@ -498,6 +627,19 @@ public class GeoImageProcessor : IGeoImageProcessor
         };
         using XmlWriter writer = XmlWriter.Create(outputPath, settings);
         document.Save(writer);
+    }
+
+    private readonly record struct RasterBounds(double MinX, double MinY, double MaxX, double MaxY)
+    {
+        public bool Intersects(Rect rect)
+        {
+            double tileMinX = Math.Min(rect.TopLeft.X, rect.BottomRight.X);
+            double tileMaxX = Math.Max(rect.TopLeft.X, rect.BottomRight.X);
+            double tileMinY = Math.Min(rect.TopLeft.Y, rect.BottomRight.Y);
+            double tileMaxY = Math.Max(rect.TopLeft.Y, rect.BottomRight.Y);
+
+            return MinX <= tileMaxX && MaxX >= tileMinX && MinY <= tileMaxY && MaxY >= tileMinY;
+        }
     }
 
     private static void ReportProgress(IProgress<string>? progress, IProgress<ConversionProgressReport>? progressReport, ConversionProgressReport report)
