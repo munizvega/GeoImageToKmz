@@ -1,6 +1,4 @@
-using TifToKmz.ImageTools.Mergers;
-
-namespace TifToKmz.ImageTools.Mergers;
+namespace GeoImageToKmzLib.ImageTools.Mergers;
 
 public interface IImageMerger
 {

@@ -1,11 +1,14 @@
 using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
-using OSGeo.GDAL;
-using TifToKmz.ImageTools;
-using TifToKmzMapEditor.Models;
 
-namespace TifToKmzMapEditor.Services;
+using GeoImageToKmzLib.ImageTools;
+
+using GeoImageToKmzMapEditor.Models;
+
+using OSGeo.GDAL;
+
+namespace GeoImageToKmzMapEditor.Services;
 
 public sealed class GdalRasterRenderer : IGeoRasterRenderer, IDisposable
 {

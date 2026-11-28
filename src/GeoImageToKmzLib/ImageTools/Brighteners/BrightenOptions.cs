@@ -1,4 +1,4 @@
-﻿namespace TifToKmz.ImageTools.Brighteners;
+﻿namespace GeoImageToKmzLib.ImageTools.Brighteners;
 
 public record BrightenOptions
 {

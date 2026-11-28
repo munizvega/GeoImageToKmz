@@ -1,8 +1,9 @@
 using System.Globalization;
 using System.Text.Json;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Services;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.Services;
 
 public sealed class LanguageService : ILanguageService
 {
@@ -38,7 +39,7 @@ public sealed class LanguageService : ILanguageService
         Thread.CurrentThread.CurrentCulture = culture;
         Thread.CurrentThread.CurrentUICulture = culture;
         Strings.Culture = culture;
-        TifToKmz.Resources.Strings.Culture = culture;
+        GeoImageToKmzLib.Resources.Strings.Culture = culture;
 
         if (notify)
         {

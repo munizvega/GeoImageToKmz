@@ -1,19 +1,21 @@
 using System.Globalization;
 using System.Runtime.InteropServices;
+
+using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.GpxTools;
+using GeoImageToKmzLib.ImageTools;
+using GeoImageToKmzLib.ImageTools.Brighteners;
+using GeoImageToKmzLib.ImageTools.Exporters;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.ImageTools.Resizers;
+using GeoImageToKmzLib.ImageTools.Splitters;
+using GeoImageToKmzLib.Resources;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
-using TifToKmz.GpxTools;
-using TifToKmz.Geometry;
-using TifToKmz.ImageTools;
-using TifToKmz.ImageTools.Brighteners;
-using TifToKmz.ImageTools.Exporters;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz.ImageTools.Splitters;
-using TifToKmz.Resources;
 
-namespace TifToKmz.Kmz;
+namespace GeoImageToKmzLib.Kmz;
 
 /// <summary>Shared conversion workflow used by the command-line and graphical applications.</summary>
 public sealed class KmzConversionService : IKmzConversionService

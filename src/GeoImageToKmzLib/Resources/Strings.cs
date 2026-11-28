@@ -1,7 +1,7 @@
 ﻿using System.Globalization;
 using System.Resources;
 
-namespace TifToKmz.Resources;
+namespace GeoImageToKmzLib.Resources;
 
 public static class Strings
 {
@@ -9,7 +9,7 @@ public static class Strings
     private static CultureInfo? _resourceCulture;
 
     public static ResourceManager ResourceManager =>
-        _resourceManager ??= new ResourceManager("TifToKmz.Resources.Strings", typeof(Strings).Assembly);
+        _resourceManager ??= new ResourceManager("GeoImageToKmzLib.Resources.Strings", typeof(Strings).Assembly);
 
     public static CultureInfo? Culture
     {

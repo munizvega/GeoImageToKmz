@@ -1,4 +1,4 @@
-﻿namespace TifToKmzMapEditor.Models;
+﻿namespace GeoImageToKmzMapEditor.Models;
 
 public readonly record struct GeoExtent(double MinX, double MinY, double MaxX, double MaxY)
 {

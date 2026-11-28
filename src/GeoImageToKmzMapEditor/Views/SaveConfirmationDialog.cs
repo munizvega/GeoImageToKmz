@@ -1,11 +1,13 @@
 using System.Globalization;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Views;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.Views;
 
 public enum SavePromptResult
 {

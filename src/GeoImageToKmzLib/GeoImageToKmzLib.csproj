@@ -3,7 +3,7 @@
     <PropertyGroup>
         <TargetFramework>net10.0</TargetFramework>
         <AssemblyName>GeoImageToKmzLib</AssemblyName>
-        <RootNamespace>TifToKmzLib</RootNamespace>
+        <RootNamespace>GeoImageToKmzLib</RootNamespace>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

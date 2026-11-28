@@ -1,12 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Globalization;
-using System.IO.Compression;
-using System.Text;
-using System.Xml.Linq;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
 
-namespace TifToKmz.ImageTools;
+namespace GeoImageToKmzLib.ImageTools;
 
 [SuppressMessage("Design", "CA1031:Do not catch general exception types", Justification = "GDAL operations and directory scanning can throw diverse exceptions")]
 public static class GdalHelper

@@ -1,4 +1,4 @@
-namespace TifToKmz.Geometry;
+namespace GeoImageToKmzLib.Geometry;
 
 public class Point
 {

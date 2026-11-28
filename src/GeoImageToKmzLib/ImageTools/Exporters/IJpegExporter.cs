@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools.Exporters;
+namespace GeoImageToKmzLib.ImageTools.Exporters;
 
 public interface IJpegExporter
 {

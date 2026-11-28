@@ -1,6 +1,6 @@
 using OSGeo.GDAL;
 
-namespace TifToKmz.ImageTools.Resizers;
+namespace GeoImageToKmzLib.ImageTools.Resizers;
 
 public class GeoImageResizer : IImageResizer
 {

@@ -1,6 +1,6 @@
-using TifToKmz.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
 
-namespace TifToKmz.Kmz;
+namespace GeoImageToKmzLib.Kmz;
 
 /// <summary>
 /// Interface for KMZ conversion operations from TIFF images and GPX tracks.

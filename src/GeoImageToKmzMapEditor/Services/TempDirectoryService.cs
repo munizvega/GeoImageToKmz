@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace TifToKmzMapEditor.Services;
+namespace GeoImageToKmzMapEditor.Services;
 
 public sealed class TempDirectoryService : ITempDirectoryService
 {

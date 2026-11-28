@@ -1,4 +1,5 @@
 ﻿using System.Runtime.InteropServices;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -6,12 +7,12 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
-using TifToKmzMapEditor.Services;
-using TifToKmzMapEditor.ViewModels;
 
-namespace TifToKmzMapEditor.Views;
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+using GeoImageToKmzMapEditor.ViewModels;
+
+namespace GeoImageToKmzMapEditor.Views;
 
 public sealed class MapViewportControl : Control
 {

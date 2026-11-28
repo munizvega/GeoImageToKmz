@@ -1,6 +1,6 @@
 ﻿using System.Windows.Input;
 
-namespace TifToKmzMapEditor.Commands;
+namespace GeoImageToKmzMapEditor.Commands;
 
 public sealed class AsyncRelayCommand : ICommand
 {

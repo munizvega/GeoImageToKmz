@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.ImageTools.Splitters;
 
-namespace TifToKmz.ImageTools.Splitters;
+namespace GeoImageToKmzLib.ImageTools.Splitters;
 
 public class GeoImageSplitterLogger : IImageSplitter
 {

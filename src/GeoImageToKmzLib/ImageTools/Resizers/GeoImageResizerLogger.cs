@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.ImageTools.Resizers;
 
-namespace TifToKmz.ImageTools.Resizers;
+namespace GeoImageToKmzLib.ImageTools.Resizers;
 
 public class GeoImageResizerLogger : IImageResizer
 {

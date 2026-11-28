@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 
-namespace TifToKmzMapEditor.Models;
+namespace GeoImageToKmzMapEditor.Models;
 
 public enum MapTreeItemType
 {

@@ -1,16 +1,17 @@
+using GeoImageToKmzLib.GpxTools;
+using GeoImageToKmzLib.ImageTools;
+using GeoImageToKmzLib.ImageTools.Brighteners;
+using GeoImageToKmzLib.ImageTools.Exporters;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.ImageTools.Resizers;
+using GeoImageToKmzLib.ImageTools.Splitters;
+using GeoImageToKmzLib.Kmz;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TifToKmz.GpxTools;
-using TifToKmz.ImageTools;
-using TifToKmz.ImageTools.Brighteners;
-using TifToKmz.ImageTools.Exporters;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz.ImageTools.Splitters;
-using TifToKmz.Kmz;
 
-namespace TifToKmz.DependencyInjection;
+namespace GeoImageToKmzLib.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {

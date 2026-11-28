@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TifToKmz.ImageTools.GeoTransforming;
+namespace GeoImageToKmzLib.ImageTools.GeoTransforming;
 
 public record ReprojectOptions
 {

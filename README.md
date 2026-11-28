@@ -142,9 +142,9 @@ En **Ayuda → Mapas** encontrará **España**, que abre el [catálogo del Centr
 
 <h2 id="desarrollo">Desarrollo</h2>
 
-Esta solución .NET independiente contiene la biblioteca de procesamiento y el editor de mapas interactivo; no incluye la aplicación de consola original ni `TifToKmzUI`.
+Esta solución .NET independiente contiene la biblioteca de procesamiento y el editor de mapas interactivo; la aplicación de consola independiente no forma parte de ella.
 
-- `GeoImageToKmzLib`: procesamiento de imágenes geoespaciales, utilidades GDAL, geometría y servicios de exportación KMZ. Se conservan los espacios de nombres `TifToKmz` y `TifToKmzLib` por compatibilidad de código fuente y API.
+- `GeoImageToKmzLib`: procesamiento de imágenes geoespaciales, utilidades GDAL, geometría y servicios de exportación KMZ. Su espacio de nombres raíz es `GeoImageToKmzLib`.
 - `GeoImageToKmzMapEditor`: editor y visor de mapas de escritorio Avalonia, con referencia a `GeoImageToKmzLib`.
 
 Ambos proyectos usan .NET 10. Se mantienen las versiones de paquetes y dependencias nativas GDAL de los proyectos fuente. Los paquetes de ejecución GDAL configurados cubren `linux-x64` y `win-x64`.

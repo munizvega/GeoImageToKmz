@@ -1,4 +1,4 @@
-namespace TifToKmz.Kmz;
+namespace GeoImageToKmzLib.Kmz;
 
 public record KmzOptions
 {

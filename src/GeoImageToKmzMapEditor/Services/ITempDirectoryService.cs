@@ -1,4 +1,4 @@
-namespace TifToKmzMapEditor.Services;
+namespace GeoImageToKmzMapEditor.Services;
 
 public interface ITempDirectoryService
 {

@@ -1,9 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.ViewModels;
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.ViewModels;
 
 public sealed class MapTreeItemViewModel : ViewModelBase
 {

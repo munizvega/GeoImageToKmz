@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools.Splitters;
+namespace GeoImageToKmzLib.ImageTools.Splitters;
 
 public interface IImageSplitter
 {

@@ -142,9 +142,9 @@ Dans **Aide → Cartes**, choisissez **Espagne** pour ouvrir le [catalogue de t�
 
 <h2 id="developpement">Développement</h2>
 
-Cette solution .NET autonome contient la bibliothèque de traitement et l'éditeur de cartes interactif ; elle n'inclut ni l'application console d'origine ni `TifToKmzUI`.
+Cette solution .NET autonome contient la bibliothèque de traitement et l'éditeur de cartes interactif ; l'application console indépendante n'en fait pas partie.
 
-- `GeoImageToKmzLib` : traitement d'images géospatiales, utilitaires GDAL, géométrie et services d'exportation KMZ. Les espaces de noms `TifToKmz` et `TifToKmzLib` sont conservés pour la compatibilité du code source et de l'API.
+- `GeoImageToKmzLib` : traitement d'images géospatiales, utilitaires GDAL, géométrie et services d'exportation KMZ. Son espace de noms racine est `GeoImageToKmzLib`.
 - `GeoImageToKmzMapEditor` : éditeur et visionneuse cartographique de bureau Avalonia, référençant `GeoImageToKmzLib`.
 
 Les deux projets ciblent .NET 10. Les versions des packages et les dépendances natives GDAL restent identiques à celles des projets source. Les packages d'exécution GDAL configurés couvrent `linux-x64` et `win-x64`.

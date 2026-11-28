@@ -1,11 +1,14 @@
 using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
-using Avalonia.Media;
-using OSGeo.OSR;
-using TifToKmz.Geometry;
 
-namespace TifToKmzMapEditor.Models;
+using Avalonia.Media;
+
+using GeoImageToKmzLib.Geometry;
+
+using OSGeo.OSR;
+
+namespace GeoImageToKmzMapEditor.Models;
 
 public sealed class MapTrack
 {

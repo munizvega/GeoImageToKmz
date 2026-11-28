@@ -1,11 +1,15 @@
 using System.Runtime.InteropServices;
+
 using Avalonia;
+
+using GeoImageToKmzLib.ImageTools;
+
 using MaxRev.Gdal.Core;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
-using TifToKmz.ImageTools;
 
-namespace TifToKmzMapEditor;
+namespace GeoImageToKmzMapEditor;
 
 internal static class Program
 {

@@ -1,7 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace TifToKmz.ImageTools.Exporters;
+namespace GeoImageToKmzLib.ImageTools.Exporters;
 
 public class JpegExporterLogger : IJpegExporter
 {

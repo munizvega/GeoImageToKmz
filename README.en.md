@@ -142,9 +142,9 @@ Under **Help → Maps**, choose **Spain** to open the [National Geographic Infor
 
 <h2 id="development">Development</h2>
 
-This standalone .NET solution contains the processing library and interactive map editor; the original console application and `TifToKmzUI` are not included.
+This standalone .NET solution contains the processing library and interactive map editor; the separate console application is not included.
 
-- `GeoImageToKmzLib`: geospatial image processing, GDAL utilities, geometry, and KMZ export services. The `TifToKmz` and `TifToKmzLib` namespaces are retained for source and API compatibility.
+- `GeoImageToKmzLib`: geospatial image processing, GDAL utilities, geometry, and KMZ export services. Its root namespace is `GeoImageToKmzLib`.
 - `GeoImageToKmzMapEditor`: Avalonia desktop map editor and viewer, referencing `GeoImageToKmzLib`.
 
 Both projects target .NET 10. Package versions and native GDAL dependencies remain the same as in the source projects. The configured GDAL runtime packages cover `linux-x64` and `win-x64` publishing.

@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 
-namespace TifToKmzMapEditor.ViewModels;
+namespace GeoImageToKmzMapEditor.ViewModels;
 
 public abstract class ViewModelBase : INotifyPropertyChanged
 {

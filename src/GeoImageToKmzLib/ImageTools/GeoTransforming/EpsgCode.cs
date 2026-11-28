@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools.GeoTransforming;
+namespace GeoImageToKmzLib.ImageTools.GeoTransforming;
 
 /// <summary>
 /// European Petroleum Survey Group codes.

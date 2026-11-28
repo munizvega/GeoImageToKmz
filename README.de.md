@@ -142,9 +142,9 @@ Unter **Hilfe → Karten** öffnet **Spanien** den [Download-Katalog des spanisc
 
 <h2 id="entwicklung">Entwicklung</h2>
 
-Diese eigenständige .NET-Lösung enthält die Verarbeitungsbibliothek und den interaktiven Karteneditor; die ursprüngliche Konsolenanwendung und `TifToKmzUI` sind nicht enthalten.
+Diese eigenständige .NET-Lösung enthält die Verarbeitungsbibliothek und den interaktiven Karteneditor; die separate Konsolenanwendung ist nicht enthalten.
 
-- `GeoImageToKmzLib`: Verarbeitung geospatialer Bilder, GDAL-Dienstprogramme, Geometrie und KMZ-Exportdienste. Die Namespaces `TifToKmz` und `TifToKmzLib` bleiben aus Gründen der Quellcode- und API-Kompatibilität erhalten.
+- `GeoImageToKmzLib`: Verarbeitung geospatialer Bilder, GDAL-Dienstprogramme, Geometrie und KMZ-Exportdienste. Der Stamm-Namespace lautet `GeoImageToKmzLib`.
 - `GeoImageToKmzMapEditor`: Avalonia-Desktopeditor und Kartenbetrachter mit Referenz auf `GeoImageToKmzLib`.
 
 Beide Projekte zielen auf .NET 10. Paketversionen und native GDAL-Abhängigkeiten bleiben wie in den Quellprojekten. Die konfigurierten GDAL-Runtime-Pakete unterstützen `linux-x64` und `win-x64`.

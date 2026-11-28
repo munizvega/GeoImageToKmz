@@ -1,6 +1,4 @@
-using TifToKmz.ImageTools.Resizers;
-
-namespace TifToKmz.ImageTools.Resizers;
+namespace GeoImageToKmzLib.ImageTools.Resizers;
 
 public interface IImageResizer
 {

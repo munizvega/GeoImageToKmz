@@ -1,10 +1,8 @@
+using GeoImageToKmzLib.Geometry;
+
 using OSGeo.GDAL;
 
-using TifToKmz.Geometry;
-
-using TifToKmzLib.Geometry;
-
-namespace TifToKmz.ImageTools.Splitters;
+namespace GeoImageToKmzLib.ImageTools.Splitters;
 
 public class GeoImageSplitter : IImageSplitter
 {

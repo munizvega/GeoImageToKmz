@@ -1,12 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows.Input;
-using TifToKmzMapEditor.Commands;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
-using TifToKmzMapEditor.Services;
 
-namespace TifToKmzMapEditor.ViewModels;
+using GeoImageToKmzMapEditor.Commands;
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+using GeoImageToKmzMapEditor.Services;
+
+namespace GeoImageToKmzMapEditor.ViewModels;
 
 public sealed class MainViewModel : ViewModelBase
 {

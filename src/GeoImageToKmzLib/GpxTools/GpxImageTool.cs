@@ -1,14 +1,16 @@
 using System.Collections.Concurrent;
 using System.Xml;
 using System.Xml.Linq;
+
+using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.ImageTools;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.Resources;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
-using TifToKmz.Geometry;
-using TifToKmz.ImageTools;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.Resources;
 
-namespace TifToKmz.GpxTools;
+namespace GeoImageToKmzLib.GpxTools;
 
 public class GpxImageTool : IGpxImageTool
 {

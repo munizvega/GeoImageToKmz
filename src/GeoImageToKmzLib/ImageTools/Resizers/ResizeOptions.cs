@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools.Resizers;
+namespace GeoImageToKmzLib.ImageTools.Resizers;
 
 public record ResizeOptions
 {

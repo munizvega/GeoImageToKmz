@@ -2,14 +2,17 @@
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Styling;
 using Avalonia.Themes.Fluent;
+
+using GeoImageToKmzLib.DependencyInjection;
+
+using GeoImageToKmzMapEditor.Services;
+using GeoImageToKmzMapEditor.ViewModels;
+using GeoImageToKmzMapEditor.Views;
+
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using TifToKmz.DependencyInjection;
-using TifToKmzMapEditor.Services;
-using TifToKmzMapEditor.ViewModels;
-using TifToKmzMapEditor.Views;
 
-namespace TifToKmzMapEditor;
+namespace GeoImageToKmzMapEditor;
 
 public sealed class App : Application
 {

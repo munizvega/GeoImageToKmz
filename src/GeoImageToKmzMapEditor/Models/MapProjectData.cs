@@ -1,6 +1,6 @@
-using TifToKmzMapEditor.Resources;
+using GeoImageToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Models;
+namespace GeoImageToKmzMapEditor.Models;
 
 public sealed class MapProjectData
 {

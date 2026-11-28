@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools;
+namespace GeoImageToKmzLib.ImageTools;
 
 public static class GdalDrivers
 {

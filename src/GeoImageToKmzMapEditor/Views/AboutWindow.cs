@@ -2,10 +2,11 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
-using TifToKmzMapEditor.Resources;
-using TifToKmzMapEditor.Services;
 
-namespace TifToKmzMapEditor.Views;
+using GeoImageToKmzMapEditor.Resources;
+using GeoImageToKmzMapEditor.Services;
+
+namespace GeoImageToKmzMapEditor.Views;
 
 public sealed class AboutWindow : Window
 {

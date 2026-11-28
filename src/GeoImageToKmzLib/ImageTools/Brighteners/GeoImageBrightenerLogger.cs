@@ -1,7 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 
-namespace TifToKmz.ImageTools.Brighteners;
+namespace GeoImageToKmzLib.ImageTools.Brighteners;
 
 public class GeoImageBrightenerLogger : IImageBrightener
 {

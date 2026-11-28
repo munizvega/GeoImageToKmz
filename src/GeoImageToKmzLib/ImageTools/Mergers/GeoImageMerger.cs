@@ -1,6 +1,6 @@
 using OSGeo.GDAL;
 
-namespace TifToKmz.ImageTools.Mergers;
+namespace GeoImageToKmzLib.ImageTools.Mergers;
 
 public class GeoImageMerger : IImageMerger
 {

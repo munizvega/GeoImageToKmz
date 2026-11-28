@@ -1,8 +1,8 @@
 using System.Globalization;
 
-using TifToKmz.Geometry;
+using GeoImageToKmzLib.Geometry;
 
-namespace TifToKmz.ImageTools.Mergers;
+namespace GeoImageToKmzLib.ImageTools.Mergers;
 
 public record MergeOptions
 {

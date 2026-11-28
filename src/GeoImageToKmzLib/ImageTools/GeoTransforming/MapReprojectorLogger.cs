@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.ImageTools.GeoTransforming;
 
-namespace TifToKmz.ImageTools.GeoTransforming;
+namespace GeoImageToKmzLib.ImageTools.GeoTransforming;
 
 public class MapReprojectorLogger : IMapReprojector
 {

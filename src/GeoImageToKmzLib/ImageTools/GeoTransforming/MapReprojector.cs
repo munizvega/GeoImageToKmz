@@ -1,8 +1,9 @@
 using System.Diagnostics.CodeAnalysis;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
 
-namespace TifToKmz.ImageTools.GeoTransforming;
+namespace GeoImageToKmzLib.ImageTools.GeoTransforming;
 
 public class MapReprojector : IMapReprojector
 {

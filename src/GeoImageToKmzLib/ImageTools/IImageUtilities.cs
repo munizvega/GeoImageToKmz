@@ -1,8 +1,6 @@
-using TifToKmz.Geometry;
+using GeoImageToKmzLib.Geometry;
 
-using TifToKmzLib.Geometry;
-
-namespace TifToKmz.ImageTools;
+namespace GeoImageToKmzLib.ImageTools;
 
 public interface IImageUtilities
 {

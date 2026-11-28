@@ -1,4 +1,4 @@
-namespace TifToKmzLib.Geometry;
+namespace GeoImageToKmzLib.Geometry;
 
 public struct Size : IEquatable<Size>
 {

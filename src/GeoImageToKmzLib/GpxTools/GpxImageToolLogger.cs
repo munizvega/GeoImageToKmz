@@ -1,8 +1,9 @@
+using GeoImageToKmzLib.Geometry;
+
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.Geometry;
 
-namespace TifToKmz.GpxTools;
+namespace GeoImageToKmzLib.GpxTools;
 
 public class GpxImageToolLogger : IGpxImageTool
 {

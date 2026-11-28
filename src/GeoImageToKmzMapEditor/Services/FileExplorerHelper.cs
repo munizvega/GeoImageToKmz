@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-namespace TifToKmzMapEditor.Services;
+namespace GeoImageToKmzMapEditor.Services;
 
 public static class FileExplorerHelper
 {

@@ -1,8 +1,7 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.ImageTools.Mergers;
 
-namespace TifToKmz.ImageTools.Mergers;
+namespace GeoImageToKmzLib.ImageTools.Mergers;
 
 public class GeoImageMergerLogger : IImageMerger
 {

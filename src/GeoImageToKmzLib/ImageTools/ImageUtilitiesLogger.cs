@@ -1,10 +1,9 @@
+using GeoImageToKmzLib.Geometry;
+
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
-using TifToKmz.Geometry;
 
-using TifToKmzLib.Geometry;
-
-namespace TifToKmz.ImageTools;
+namespace GeoImageToKmzLib.ImageTools;
 
 public class ImageUtilitiesLogger : IImageUtilities
 {

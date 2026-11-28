@@ -1,11 +1,13 @@
 using System.Diagnostics;
+
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Services;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.Services;
 
 internal static class HelpService
 {

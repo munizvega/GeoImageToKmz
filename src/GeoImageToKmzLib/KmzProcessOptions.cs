@@ -1,11 +1,11 @@
-using TifToKmz.ImageTools.Brighteners;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz.ImageTools.Splitters;
-using TifToKmz.Kmz;
+using GeoImageToKmzLib.ImageTools.Brighteners;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.ImageTools.Resizers;
+using GeoImageToKmzLib.ImageTools.Splitters;
+using GeoImageToKmzLib.Kmz;
 
-namespace TifToKmz;
+namespace GeoImageToKmzLib;
 
 public record KmzProcessOptions
 {

@@ -1,21 +1,25 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.IO;
 using System.Text.Json;
-using Avalonia.Threading;
-using TifToKmz;
-using TifToKmz.Geometry;
-using TifToKmz.GpxTools;
-using TifToKmz.ImageTools.Brighteners;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz.ImageTools.Splitters;
-using TifToKmz.Kmz;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.ViewModels;
+using Avalonia.Threading;
+
+using GeoImageToKmzLib;
+using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.GpxTools;
+using GeoImageToKmzLib.ImageTools;
+using GeoImageToKmzLib.ImageTools.Brighteners;
+using GeoImageToKmzLib.ImageTools.Exporters;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.ImageTools.Resizers;
+using GeoImageToKmzLib.ImageTools.Splitters;
+using GeoImageToKmzLib.Kmz;
+
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.ViewModels;
 
 public sealed class TrackExportOption
 {
@@ -1286,12 +1290,12 @@ public sealed class MapExportViewModel : ViewModelBase
                         ct.ThrowIfCancellationRequested();
 
                         GeoImageProcessor processor = new(
-                            new TifToKmz.ImageTools.Resizers.GeoImageResizer(),
+                            new GeoImageResizer(),
                             new GeoImageMerger(),
-                            new TifToKmz.ImageTools.Splitters.GeoImageSplitter(TifToKmz.ImageTools.GdalDrivers.GTiff),
+                            new GeoImageSplitter(GdalDrivers.GTiff),
                             new MapReprojector(),
-                            new TifToKmz.ImageTools.Exporters.JpegExporter(),
-                            new TifToKmz.ImageTools.Brighteners.GeoImageBrightener());
+                            new JpegExporter(),
+                            new GeoImageBrightener());
 
                         processor.ToKmz([croppedTif], fullOutputPath, options, EpsgCode.Wgs84, prog, detailedProg, reportProg, ct);
                     }
@@ -1317,17 +1321,17 @@ public sealed class MapExportViewModel : ViewModelBase
                     string? projectionWkt = _mainVm.ProjectService.ActiveProject?.Layers.FirstOrDefault()?.ProjectionWkt
                         ?? _mainVm.ProjectService.Layers.FirstOrDefault()?.ProjectionWkt;
 
-                    List<TifToKmz.Geometry.Rect> wgs84Tiles = selectedTilesSnapshot
+                    List<Rect> wgs84Tiles = selectedTilesSnapshot
                         .Select(extent => GeoExtentToWgs84Rect(extent, projectionWkt))
                         .ToList();
 
                     GeoImageProcessor processor = new(
-                        new TifToKmz.ImageTools.Resizers.GeoImageResizer(),
+                        new GeoImageResizer(),
                         new GeoImageMerger(),
-                        new TifToKmz.ImageTools.Splitters.GeoImageSplitter(TifToKmz.ImageTools.GdalDrivers.GTiff),
+                        new GeoImageSplitter(GdalDrivers.GTiff),
                         new MapReprojector(),
-                        new TifToKmz.ImageTools.Exporters.JpegExporter(),
-                        new TifToKmz.ImageTools.Brighteners.GeoImageBrightener());
+                        new JpegExporter(),
+                        new GeoImageBrightener());
 
                     processor.ToKmzFromSelectedTiles(inputFiles, fullOutputPath, wgs84Tiles, options, EpsgCode.Wgs84, prog, detailedProg, reportProg, ct);
                 }
@@ -1336,12 +1340,12 @@ public sealed class MapExportViewModel : ViewModelBase
                     ct.ThrowIfCancellationRequested();
 
                     GeoImageProcessor processor = new(
-                        new TifToKmz.ImageTools.Resizers.GeoImageResizer(),
+                        new GeoImageResizer(),
                         new GeoImageMerger(),
-                        new TifToKmz.ImageTools.Splitters.GeoImageSplitter(TifToKmz.ImageTools.GdalDrivers.GTiff),
+                        new GeoImageSplitter(GdalDrivers.GTiff),
                         new MapReprojector(),
-                        new TifToKmz.ImageTools.Exporters.JpegExporter(),
-                        new TifToKmz.ImageTools.Brighteners.GeoImageBrightener());
+                        new JpegExporter(),
+                        new GeoImageBrightener());
 
                     processor.ToKmz(inputFiles, fullOutputPath, options, EpsgCode.Wgs84, prog, detailedProg, reportProg, ct);
                 }
@@ -1440,11 +1444,11 @@ public sealed class MapExportViewModel : ViewModelBase
         return Path.Combine(appData, "TifToKmzMapEditor", _configFileName);
     }
 
-    private static TifToKmz.Geometry.Rect GeoExtentToWgs84Rect(GeoExtent extent, string? projectionWkt)
+    private static Rect GeoExtentToWgs84Rect(GeoExtent extent, string? projectionWkt)
     {
         if (string.IsNullOrWhiteSpace(projectionWkt))
         {
-            return new TifToKmz.Geometry.Rect(new TifToKmz.Geometry.Point(extent.MinX, extent.MaxY), new TifToKmz.Geometry.Point(extent.MaxX, extent.MinY));
+            return new Rect(new Point(extent.MinX, extent.MaxY), new Point(extent.MaxX, extent.MinY));
         }
 
         try
@@ -1473,11 +1477,11 @@ public sealed class MapExportViewModel : ViewModelBase
             double minLat = Math.Min(Math.Min(p1[1], p2[1]), Math.Min(p3[1], p4[1]));
             double maxLat = Math.Max(Math.Max(p1[1], p2[1]), Math.Max(p3[1], p4[1]));
 
-            return new TifToKmz.Geometry.Rect(new TifToKmz.Geometry.Point(minLon, maxLat), new TifToKmz.Geometry.Point(maxLon, minLat));
+            return new Rect(new Point(minLon, maxLat), new Point(maxLon, minLat));
         }
         catch
         {
-            return new TifToKmz.Geometry.Rect(new TifToKmz.Geometry.Point(extent.MinX, extent.MaxY), new TifToKmz.Geometry.Point(extent.MaxX, extent.MinY));
+            return new Rect(new Point(extent.MinX, extent.MaxY), new Point(extent.MaxX, extent.MinY));
         }
     }
 }

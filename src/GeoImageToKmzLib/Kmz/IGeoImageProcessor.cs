@@ -1,10 +1,7 @@
-using TifToKmz.Geometry;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz;
+using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
 
-namespace TifToKmz.Kmz;
+namespace GeoImageToKmzLib.Kmz;
 
 public interface IGeoImageProcessor
 {

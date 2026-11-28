@@ -1,4 +1,4 @@
-namespace TifToKmz.ImageTools.GeoTransforming;
+namespace GeoImageToKmzLib.ImageTools.GeoTransforming;
 
 public interface IMapReprojector
 {

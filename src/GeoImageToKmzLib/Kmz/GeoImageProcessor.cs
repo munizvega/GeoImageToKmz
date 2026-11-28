@@ -1,21 +1,23 @@
-using System;
 #pragma warning disable IDE0055
+
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO.Compression;
-using System.Xml.Linq;
 using System.Xml;
-using OSGeo.GDAL;
-using TifToKmz.ImageTools.Brighteners;
-using TifToKmz.ImageTools.Exporters;
-using TifToKmz.ImageTools.GeoTransforming;
-using TifToKmz.ImageTools.Mergers;
-using TifToKmz.ImageTools.Resizers;
-using TifToKmz.ImageTools.Splitters;
-using TifToKmz.Resources;
-using TifToKmz;
+using System.Xml.Linq;
 
-namespace TifToKmz.Kmz;
+using GeoImageToKmzLib.Geometry;
+using GeoImageToKmzLib.ImageTools.Brighteners;
+using GeoImageToKmzLib.ImageTools.Exporters;
+using GeoImageToKmzLib.ImageTools.GeoTransforming;
+using GeoImageToKmzLib.ImageTools.Mergers;
+using GeoImageToKmzLib.ImageTools.Resizers;
+using GeoImageToKmzLib.ImageTools.Splitters;
+using GeoImageToKmzLib.Resources;
+
+using OSGeo.GDAL;
+
+namespace GeoImageToKmzLib.Kmz;
 
 public class GeoImageProcessor : IGeoImageProcessor
 {
@@ -206,7 +208,7 @@ public class GeoImageProcessor : IGeoImageProcessor
 
     public void ToKmzFromSelectedTiles(IEnumerable<string> inputFilePaths,
         string outputFilePath,
-        IEnumerable<TifToKmz.Geometry.Rect> selectedTiles,
+        IEnumerable<Rect> selectedTiles,
         KmzProcessOptions? options = null,
         EpsgCode targetEpsg = EpsgCode.Wgs84,
         IProgress<string>? progress = null,
@@ -218,7 +220,7 @@ public class GeoImageProcessor : IGeoImageProcessor
         ArgumentNullException.ThrowIfNull(inputFilePaths);
         ArgumentNullException.ThrowIfNull(selectedTiles);
 
-        List<TifToKmz.Geometry.Rect> selectedTilesList = selectedTiles.ToList();
+        List<Rect> selectedTilesList = selectedTiles.ToList();
         if (selectedTilesList.Count == 0)
         {
             throw new ArgumentException("At least one selected tile is required.", nameof(selectedTiles));
@@ -247,7 +249,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             double unionMaxX = selectedTilesList.Max(t => Math.Max(t.TopLeft.X, t.BottomRight.X));
             double unionMinY = selectedTilesList.Min(t => Math.Min(t.TopLeft.Y, t.BottomRight.Y));
             double unionMaxY = selectedTilesList.Max(t => Math.Max(t.TopLeft.Y, t.BottomRight.Y));
-            TifToKmz.Geometry.Rect unionCropRect = new(new TifToKmz.Geometry.Point(unionMinX, unionMaxY), new TifToKmz.Geometry.Point(unionMaxX, unionMinY));
+            Rect unionCropRect = new(new Point(unionMinX, unionMaxY), new Point(unionMaxX, unionMinY));
 
             ConcurrentBag<string> wgs84Paths = new();
             ReportProgress(progress, progressReport, ConversionProgressReport.ReprojectingImages());
@@ -303,7 +305,7 @@ public class GeoImageProcessor : IGeoImageProcessor
                 for (int i = 0; i < totalSelected; i++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    TifToKmz.Geometry.Rect tileRect = selectedTilesList[i];
+                    Rect tileRect = selectedTilesList[i];
                     string tilePath = Path.Combine(tilesDirectory, $"tile_{i:D5}.tif");
 
                     double tMinX = Math.Min(tileRect.TopLeft.X, tileRect.BottomRight.X);

@@ -2,7 +2,7 @@ using System.Globalization;
 
 using OSGeo.GDAL;
 
-namespace TifToKmz.ImageTools.Exporters;
+namespace GeoImageToKmzLib.ImageTools.Exporters;
 
 public class JpegExporter : IJpegExporter
 {

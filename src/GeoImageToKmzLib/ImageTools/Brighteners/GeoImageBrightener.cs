@@ -1,6 +1,6 @@
 ﻿using OSGeo.GDAL;
 
-namespace TifToKmz.ImageTools.Brighteners;
+namespace GeoImageToKmzLib.ImageTools.Brighteners;
 
 public class GeoImageBrightener : IImageBrightener
 {

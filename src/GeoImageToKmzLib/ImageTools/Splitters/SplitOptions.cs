@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace TifToKmz.ImageTools.Splitters;
+namespace GeoImageToKmzLib.ImageTools.Splitters;
 
 public record SplitOptions
 {

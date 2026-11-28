@@ -1,6 +1,6 @@
-﻿using TifToKmzMapEditor.Models;
+﻿using GeoImageToKmzMapEditor.Models;
 
-namespace TifToKmzMapEditor.Services;
+namespace GeoImageToKmzMapEditor.Services;
 
 public record RasterRenderResult(byte[] BgraBuffer, int Width, int Height);
 

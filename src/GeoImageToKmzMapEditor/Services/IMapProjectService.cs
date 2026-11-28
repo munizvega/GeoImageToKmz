@@ -1,7 +1,8 @@
 using System.Collections.ObjectModel;
-using TifToKmzMapEditor.Models;
 
-namespace TifToKmzMapEditor.Services;
+using GeoImageToKmzMapEditor.Models;
+
+namespace GeoImageToKmzMapEditor.Services;
 
 public interface IMapProjectService
 {

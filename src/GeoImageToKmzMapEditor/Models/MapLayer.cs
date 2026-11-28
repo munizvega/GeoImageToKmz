@@ -1,10 +1,13 @@
 ﻿using System.Globalization;
+
+using GeoImageToKmzLib.ImageTools;
+
+using GeoImageToKmzMapEditor.Resources;
+
 using OSGeo.GDAL;
 using OSGeo.OSR;
-using TifToKmz.ImageTools;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Models;
+namespace GeoImageToKmzMapEditor.Models;
 
 public sealed class MapLayer
 {

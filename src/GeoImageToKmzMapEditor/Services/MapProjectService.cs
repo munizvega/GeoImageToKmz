@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text.Json;
-using TifToKmz.ImageTools;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
 
-namespace TifToKmzMapEditor.Services;
+using GeoImageToKmzLib.ImageTools;
+
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+
+namespace GeoImageToKmzMapEditor.Services;
 
 public sealed class MapProjectService : IMapProjectService
 {

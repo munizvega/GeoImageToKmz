@@ -1,4 +1,5 @@
 using System.Globalization;
+
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
@@ -9,13 +10,15 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
-using TifToKmz.ImageTools;
-using TifToKmzMapEditor.Models;
-using TifToKmzMapEditor.Resources;
-using TifToKmzMapEditor.Services;
-using TifToKmzMapEditor.ViewModels;
 
-namespace TifToKmzMapEditor.Views;
+using GeoImageToKmzLib.ImageTools;
+
+using GeoImageToKmzMapEditor.Models;
+using GeoImageToKmzMapEditor.Resources;
+using GeoImageToKmzMapEditor.Services;
+using GeoImageToKmzMapEditor.ViewModels;
+
+namespace GeoImageToKmzMapEditor.Views;
 
 public sealed class MainWindow : Window
 {
