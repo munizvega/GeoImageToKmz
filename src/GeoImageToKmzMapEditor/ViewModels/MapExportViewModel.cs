@@ -1162,8 +1162,23 @@ public sealed class MapExportViewModel : ViewModelBase
         HasStatusSuccess = false;
         StatusMessage = Strings.KmzExportExportingStatus;
 
-        _exportCts = new CancellationTokenSource();
-        CancellationToken ct = _exportCts.Token;
+        CancellationTokenSource exportCts = new();
+        _exportCts = exportCts;
+        CancellationToken ct = exportCts.Token;
+        bool isProgressActive = true;
+
+        void PostProgress(Action action)
+        {
+            Dispatcher.UIThread.Post(() =>
+            {
+                if (!isProgressActive || !ReferenceEquals(_exportCts, exportCts) || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                action();
+            });
+        }
 
         int tileSize = TileSize;
         int maxTiles = MaxTiles;
@@ -1217,40 +1232,40 @@ public sealed class MapExportViewModel : ViewModelBase
                 void AdvanceStep(string description)
                 {
                     currentStep++;
-                    Dispatcher.UIThread.Post(() =>
+                    int stepNumber = Math.Min(currentStep, totalSteps);
+                    int completedSteps = currentStep - 1;
+                    double totalProgress = totalSteps > 0 ? ((double)completedSteps / totalSteps) * 100 : 0;
+                    PostProgress(() =>
                     {
-                        CurrentStep = Math.Min(currentStep, TotalSteps);
-                        CompletedSteps = currentStep - 1;
-                        TotalProgressValue = TotalSteps > 0 ? ((double)CompletedSteps / TotalSteps) * 100 : 0;
+                        CurrentStep = stepNumber;
+                        CompletedSteps = completedSteps;
+                        TotalProgressValue = totalProgress;
                         StepProgressValue = 0;
-                        StepLabel = string.Format(CultureInfo.CurrentCulture, Strings.ProgressStepFormat, CurrentStep, TotalSteps);
+                        StepLabel = string.Format(CultureInfo.CurrentCulture, Strings.ProgressStepFormat, stepNumber, totalSteps);
                         StepDescription = description;
                         StepPercentageText = "0 %";
                         StatusMessage = description;
                     });
                 }
 
-                Progress<double> detailedProg = new(v =>
+                InlineProgress<double> detailedProg = new(v => PostProgress(() =>
                 {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        double pct = Math.Clamp(v * 100, 0, 100);
-                        StepProgressValue = pct;
-                        StepPercentageText = pct.ToString("F0", CultureInfo.CurrentCulture) + " %";
-                    });
-                });
+                    double pct = Math.Clamp(v * 100, 0, 100);
+                    StepProgressValue = pct;
+                    StepPercentageText = pct.ToString("F0", CultureInfo.CurrentCulture) + " %";
+                }));
 
-                Progress<ConversionProgressReport> reportProg = new(rep =>
+                InlineProgress<ConversionProgressReport> reportProg = new(rep =>
                 {
                     if (rep.Step == ConversionStep.Completed)
                     {
-                        Dispatcher.UIThread.Post(() =>
+                        PostProgress(() =>
                         {
-                            CurrentStep = TotalSteps;
-                            CompletedSteps = TotalSteps;
+                            CurrentStep = totalSteps;
+                            CompletedSteps = totalSteps;
                             TotalProgressValue = 100;
                             StepProgressValue = 100;
-                            StepLabel = string.Format(CultureInfo.CurrentCulture, Strings.ProgressStepFormat, TotalSteps, TotalSteps);
+                            StepLabel = string.Format(CultureInfo.CurrentCulture, Strings.ProgressStepFormat, totalSteps, totalSteps);
                             StepPercentageText = "100 %";
                         });
                         return;
@@ -1259,13 +1274,7 @@ public sealed class MapExportViewModel : ViewModelBase
                     AdvanceStep(rep.Description);
                 });
 
-                Progress<string> prog = new(msg =>
-                {
-                    Dispatcher.UIThread.Post(() =>
-                    {
-                        StatusMessage = msg;
-                    });
-                });
+                InlineProgress<string> prog = new(msg => PostProgress(() => StatusMessage = msg));
 
                 if (exportMode == ExportAreaMode.TrackContour && selectedTrack != null)
                 {
@@ -1351,6 +1360,7 @@ public sealed class MapExportViewModel : ViewModelBase
             TotalProgressValue = 100;
             StepProgressValue = 100;
             StepLabel = string.Format(CultureInfo.CurrentCulture, Strings.ProgressStepFormat, TotalSteps, TotalSteps);
+            StepPercentageText = "100 %";
             HasStatusSuccess = true;
             HasStatusError = false;
             StatusMessage = Strings.KmzExportSuccessStatus;
@@ -1369,10 +1379,14 @@ public sealed class MapExportViewModel : ViewModelBase
         }
         finally
         {
+            isProgressActive = false;
             IsCancelling = false;
             IsExporting = false;
-            _exportCts?.Dispose();
-            _exportCts = null;
+            exportCts.Dispose();
+            if (ReferenceEquals(_exportCts, exportCts))
+            {
+                _exportCts = null;
+            }
         }
     }
 
@@ -1498,5 +1512,10 @@ public sealed class MapExportViewModel : ViewModelBase
             minLat = Math.Min(minLat, point[1]);
             maxLat = Math.Max(maxLat, point[1]);
         }
+    }
+
+    private sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+    {
+        public void Report(T value) => report(value);
     }
 }

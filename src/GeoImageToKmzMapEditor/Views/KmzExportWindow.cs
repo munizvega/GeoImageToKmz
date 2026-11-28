@@ -559,8 +559,23 @@ public sealed class KmzExportWindow : Window
         _stepPercentageText.Text = "0 %";
         _statusText.Text = Strings.KmzExportExportingStatus;
 
-        _exportCts = new CancellationTokenSource();
-        CancellationToken ct = _exportCts.Token;
+        CancellationTokenSource exportCts = new();
+        _exportCts = exportCts;
+        CancellationToken ct = exportCts.Token;
+        bool isProgressActive = true;
+
+        void PostProgress(Action action)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            {
+                if (!isProgressActive || !ReferenceEquals(_exportCts, exportCts) || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                action();
+            });
+        }
 
         int tileSize = (int)(_tileSizeNumeric.Value ?? 1024);
         int jpegQuality = (int)(_jpegQualityNumeric.Value ?? 85);
@@ -607,11 +622,12 @@ public sealed class KmzExportWindow : Window
                 void AdvanceStep(string description)
                 {
                     currentStep++;
-                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    int stepNum = Math.Min(currentStep, totalSteps);
+                    int completed = currentStep - 1;
+                    double totalProgress = totalSteps > 0 ? ((double)completed / totalSteps) * 100 : 0;
+                    PostProgress(() =>
                     {
-                        int stepNum = Math.Min(currentStep, totalSteps);
-                        int completed = currentStep - 1;
-                        _totalProgressBar.Value = totalSteps > 0 ? ((double)completed / totalSteps) * 100 : 0;
+                        _totalProgressBar.Value = totalProgress;
                         _stepProgressBar.Value = 0;
                         _stepLabelText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.ProgressStepFormat, stepNum, totalSteps);
                         _stepDescriptionText.Text = description;
@@ -620,21 +636,18 @@ public sealed class KmzExportWindow : Window
                     });
                 }
 
-                Progress<double> detailedProg = new(v =>
+                InlineProgress<double> detailedProg = new(v => PostProgress(() =>
                 {
-                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                    {
-                        double pct = Math.Clamp(v * 100, 0, 100);
-                        _stepProgressBar.Value = pct;
-                        _stepPercentageText.Text = pct.ToString("F0", System.Globalization.CultureInfo.CurrentCulture) + " %";
-                    });
-                });
+                    double pct = Math.Clamp(v * 100, 0, 100);
+                    _stepProgressBar.Value = pct;
+                    _stepPercentageText.Text = pct.ToString("F0", System.Globalization.CultureInfo.CurrentCulture) + " %";
+                }));
 
-                Progress<ConversionProgressReport> reportProg = new(rep =>
+                InlineProgress<ConversionProgressReport> reportProg = new(rep =>
                 {
                     if (rep.Step == ConversionStep.Completed)
                     {
-                        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                        PostProgress(() =>
                         {
                             _totalProgressBar.Value = 100;
                             _stepProgressBar.Value = 100;
@@ -647,13 +660,7 @@ public sealed class KmzExportWindow : Window
                     AdvanceStep(rep.Description);
                 });
 
-                Progress<string> prog = new(msg =>
-                {
-                    Avalonia.Threading.Dispatcher.UIThread.Post(() =>
-                    {
-                        _statusText.Text = msg;
-                    });
-                });
+                InlineProgress<string> prog = new(msg => PostProgress(() => _statusText.Text = msg));
 
                 if (mode == ExportAreaMode.TrackContour && selectedTrack != null)
                 {
@@ -737,6 +744,7 @@ public sealed class KmzExportWindow : Window
         }
         finally
         {
+            isProgressActive = false;
             _stepLabelText.IsVisible = false;
             _totalProgressBar.IsVisible = false;
             _stepHeaderGrid.IsVisible = false;
@@ -744,9 +752,17 @@ public sealed class KmzExportWindow : Window
             _exportButton.IsEnabled = true;
             _closeButton.IsEnabled = true;
             _cancelExportButton.IsVisible = false;
-            _exportCts?.Dispose();
-            _exportCts = null;
+            exportCts.Dispose();
+            if (ReferenceEquals(_exportCts, exportCts))
+            {
+                _exportCts = null;
+            }
         }
+    }
+
+    private sealed class InlineProgress<T>(Action<T> report) : IProgress<T>
+    {
+        public void Report(T value) => report(value);
     }
 
 }

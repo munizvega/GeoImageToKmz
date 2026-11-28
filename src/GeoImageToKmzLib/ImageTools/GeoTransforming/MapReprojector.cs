@@ -49,17 +49,25 @@ public class MapReprojector : IMapReprojector
 
         if (File.Exists(outputPath))
         {
+            progress?.Report(1.0);
             return outputPath;
         }
 
         string[] warpOptionsList = options.ToParameters(sourceWellKnownText, targetWellKnownText);
 
         using GDALWarpAppOptions gdalWarpOptions = new GDALWarpAppOptions(warpOptionsList);
-        Gdal.GDALProgressFuncDelegate progressCallback = (complete, _, _) => { progress?.Report(complete); return 1; };
-        using Dataset warpedDataset = Gdal.Warp(outputPath, [sourceDataset], gdalWarpOptions, progressCallback, null) ??
-                                      throw new InvalidOperationException($"Could not reproject from {sourceWellKnownText} to {targetWellKnownText} ({outputPath})");
+        Gdal.GDALProgressFuncDelegate progressCallback = (complete, _, _) =>
+        {
+            progress?.Report(Math.Min(Math.Clamp(complete, 0d, 1d), 0.99d));
+            return 1;
+        };
+        using (Dataset warpedDataset = Gdal.Warp(outputPath, [sourceDataset], gdalWarpOptions, progressCallback, null) ??
+                                      throw new InvalidOperationException($"Could not reproject from {sourceWellKnownText} to {targetWellKnownText} ({outputPath})"))
+        {
+            warpedDataset.FlushCache();
+        }
 
-        warpedDataset.FlushCache();
+        progress?.Report(1.0);
         return outputPath;
     }
 

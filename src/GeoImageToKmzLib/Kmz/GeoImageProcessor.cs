@@ -23,6 +23,7 @@ namespace GeoImageToKmzLib.Kmz;
 
 public class GeoImageProcessor : IGeoImageProcessor
 {
+    private const int SelectedTilesProgressTotalSteps = 6;
     private readonly IImageResizer _imageResizer;
     private readonly IImageMerger _imageMerger;
     private readonly IImageSplitter _imageSplitter;
@@ -121,9 +122,9 @@ public class GeoImageProcessor : IGeoImageProcessor
                 _imageMerger.Merge(wgs84, merged, options.Merge, detailedProgress);
             }
 
-            double scale = CalculateScale(merged, options.Kmz);
             cancellationToken.ThrowIfCancellationRequested();
             ReportProgress(progress, progressReport, ConversionProgressReport.ResizingImage());
+            double scale = CalculateScale(merged, options.Kmz);
             string resized = _imageResizer.Resize(merged, Path.Combine(runDirectory, "resized"), scale, options.Resize, detailedProgress);
 
             cancellationToken.ThrowIfCancellationRequested();
@@ -192,12 +193,15 @@ public class GeoImageProcessor : IGeoImageProcessor
 
             string kml = Path.Combine(runDirectory, "doc.kml");
             WriteKml(jpegTiles, kml);
-            using ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create);
-            archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
-            foreach ((string imagePath, _) in jpegTiles)
+            using (ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create))
             {
-                archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
+                archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
+                foreach ((string imagePath, _) in jpegTiles)
+                {
+                    archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
+                }
             }
+
             ReportProgress(progress, progressReport, ConversionProgressReport.Completed());
         }
         finally
@@ -253,6 +257,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             wgs84Srs.SetAxisMappingStrategy(AxisMappingStrategy.OAMS_TRADITIONAL_GIS_ORDER);
 
             List<string> relevantInputFilePaths = [];
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.SearchingImages(), 1);
 #pragma warning disable CA2000 // GDAL datasets are disposed by the using block below.
             foreach (string inputPath in inputFilePathsList)
             {
@@ -275,7 +280,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             }
 
             ConcurrentBag<string> wgs84Paths = new();
-            ReportProgress(progress, progressReport, ConversionProgressReport.ReprojectingImages());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.ReprojectingImages(), 2);
 
             int totalInputs = relevantInputFilePaths.Count;
             double[] reprojectionProgress = new double[totalInputs];
@@ -311,7 +316,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             string[] wgs84 = wgs84Paths.ToArray();
 
             cancellationToken.ThrowIfCancellationRequested();
-            ReportProgress(progress, progressReport, ConversionProgressReport.MergingImages());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.SplittingTiles(), 3);
             string tilesDirectory = Path.Combine(runDirectory, "tiles");
             Directory.CreateDirectory(tilesDirectory);
 
@@ -343,7 +348,6 @@ public class GeoImageProcessor : IGeoImageProcessor
 
                 sourceDatasets = sourceDatasets.OrderBy(source => source.Quality).ToList();
                 cancellationToken.ThrowIfCancellationRequested();
-                ReportProgress(progress, progressReport, ConversionProgressReport.SplittingTiles());
 
                 for (int i = 0; i < totalSelected; i++)
                 {
@@ -400,7 +404,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            ReportProgress(progress, progressReport, ConversionProgressReport.BrighteningTiles());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.BrighteningTiles(), 4);
             string brightTilesDirectory = Path.Combine(runDirectory, "bright-tiles");
             string[] brightTiles = new string[tiles.Count];
             int totalTilesToBrighten = tiles.Count;
@@ -425,7 +429,7 @@ public class GeoImageProcessor : IGeoImageProcessor
             Directory.CreateDirectory(jpegTilesDirectory);
 
             List<(string ImagePath, string GeoReferencePath)> jpegTiles = new();
-            ReportProgress(progress, progressReport, ConversionProgressReport.ExportingJpeg());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.ExportingJpeg(), 5);
             int totalTiles = brightTiles.Length;
             for (int i = 0; i < totalTiles; i++)
             {
@@ -449,7 +453,7 @@ public class GeoImageProcessor : IGeoImageProcessor
 
             Directory.CreateDirectory(Path.GetDirectoryName(finalOutput)!);
             cancellationToken.ThrowIfCancellationRequested();
-            ReportProgress(progress, progressReport, ConversionProgressReport.CreatingKmz());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.CreatingKmz(), 6);
             if (File.Exists(finalOutput))
             {
                 File.Delete(finalOutput);
@@ -457,13 +461,15 @@ public class GeoImageProcessor : IGeoImageProcessor
 
             string kml = Path.Combine(runDirectory, "doc.kml");
             WriteKml(jpegTiles, kml);
-            using ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create);
-            archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
-            foreach ((string imagePath, _) in jpegTiles)
+            using (ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create))
             {
-                archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
+                archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
+                foreach ((string imagePath, _) in jpegTiles)
+                {
+                    archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
+                }
             }
-            ReportProgress(progress, progressReport, ConversionProgressReport.Completed());
+            ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.Completed(), 6);
         }
         finally
         {
@@ -642,6 +648,11 @@ public class GeoImageProcessor : IGeoImageProcessor
 
             return MinX <= tileMaxX && MaxX >= tileMinX && MinY <= tileMaxY && MaxY >= tileMinY;
         }
+    }
+
+    private static void ReportSelectedTilesProgress(IProgress<string>? progress, IProgress<ConversionProgressReport>? progressReport, ConversionProgressReport report, int stepNumber)
+    {
+        ReportProgress(progress, progressReport, report with { StepNumber = stepNumber, TotalSteps = SelectedTilesProgressTotalSteps });
     }
 
     private static void ReportProgress(IProgress<string>? progress, IProgress<ConversionProgressReport>? progressReport, ConversionProgressReport report)
