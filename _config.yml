@@ -1,0 +1,30 @@
+title: GeoImageToKmz Map Editor
+description: Prepare georeferenced maps and export focused KMZ files for compatible devices.
+url: https://munizvega.github.io
+baseurl: /GeoImageToKmz
+repository: https://github.com/munizvega/GeoImageToKmz
+markdown: kramdown
+relative_links:
+  enabled: true
+
+defaults:
+  - scope:
+      path: README.md
+    values:
+      layout: default
+      lang: es
+  - scope:
+      path: README.en.md
+    values:
+      layout: default
+      lang: en
+  - scope:
+      path: README.fr.md
+    values:
+      layout: default
+      lang: fr
+  - scope:
+      path: README.de.md
+    values:
+      layout: default
+      lang: de

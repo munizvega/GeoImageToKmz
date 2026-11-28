@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="{{ page.lang | default: 'en' }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.description | escape }}">
+    <title>{{ page.title | default: site.title | escape }}</title>
+    <link rel="canonical" href="{{ page.url | absolute_url }}">
+    <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  </head>
+  <body>
+    {% assign skip_label = 'Saltar al contenido' %}
+    {% assign nav_label = 'Navegación principal' %}
+    {% assign releases_label = 'Descargar' %}
+    {% assign footer_label = 'Editor de mapas georreferenciados y exportación KMZ.' %}
+    {% if page.lang == 'en' %}
+      {% assign skip_label = 'Skip to content' %}
+      {% assign nav_label = 'Primary navigation' %}
+      {% assign releases_label = 'Download' %}
+      {% assign footer_label = 'Georeferenced map editing and KMZ export.' %}
+    {% elsif page.lang == 'fr' %}
+      {% assign skip_label = 'Aller au contenu' %}
+      {% assign nav_label = 'Navigation principale' %}
+      {% assign releases_label = 'Télécharger' %}
+      {% assign footer_label = 'Édition de cartes géoréférencées et exportation KMZ.' %}
+    {% elsif page.lang == 'de' %}
+      {% assign skip_label = 'Zum Inhalt springen' %}
+      {% assign nav_label = 'Hauptnavigation' %}
+      {% assign releases_label = 'Herunterladen' %}
+      {% assign footer_label = 'Georeferenzierte Karten bearbeiten und KMZ exportieren.' %}
+    {% endif %}
+    <a class="skip-link" href="#main-content">{{ skip_label }}</a>
+    <header class="site-header">
+      <div class="site-header__inner">
+        <a class="brand" href="{{ '/' | relative_url }}" aria-label="GeoImageToKmz home">
+          <span class="brand__mark" aria-hidden="true">G</span>
+          <span>GeoImageToKmz</span>
+        </a>
+        <nav class="site-nav" aria-label="{{ nav_label }}">
+          <a class="site-nav__source" href="{{ site.repository }}">GitHub</a>
+          <a class="button button--small" href="{{ site.repository }}/releases/latest">{{ releases_label }}</a>
+        </nav>
+      </div>
+    </header>
+    <main id="main-content" class="page-shell">
+      <article class="markdown-body">
+        {{ content }}
+      </article>
+    </main>
+    <footer class="site-footer">
+      <p>{{ footer_label }} <a href="{{ site.repository }}">{{ site.title }}</a></p>
+    </footer>
+  </body>
+</html>
