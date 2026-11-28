@@ -15,7 +15,7 @@ namespace GeoImageToKmzLib.DependencyInjection;
 
 public static class ServiceCollectionExtensions
 {
-    public static IServiceCollection AddTifToKmz(this IServiceCollection services)
+    public static IServiceCollection AddGeoImageToKmz(this IServiceCollection services)
     {
         services.AddSingleton<IImageUtilities>(sp =>
             new ImageUtilitiesLogger(new ImageUtilities(), sp.GetService<ILogger<ImageUtilitiesLogger>>()));

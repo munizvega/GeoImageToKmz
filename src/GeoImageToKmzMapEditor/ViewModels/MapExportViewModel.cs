@@ -1441,7 +1441,7 @@ public sealed class MapExportViewModel : ViewModelBase
     private static string GetConfigFilePath()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "TifToKmzMapEditor", _configFileName);
+        return Path.Combine(appData, "GeoImageToKmzMapEditor", _configFileName);
     }
 
     private static Rect GeoExtentToWgs84Rect(GeoExtent extent, string? projectionWkt)

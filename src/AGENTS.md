@@ -4,7 +4,7 @@
 
 - `GeoImageToKmzLib` contains the geospatial processing library, including GDAL-backed raster tools, geometry, and KMZ export services.
 - `GeoImageToKmzMapEditor` contains the Avalonia desktop map editor and references the library.
-- `GeoImageToKmz.slnx` includes only these two projects. The console application and `TifToKmzUI` remain outside this solution.
+- `GeoImageToKmz.slnx` includes these two projects.
 
 The projects target `net10.0`. Keep the existing package versions and GDAL runtime dependencies unchanged. The configured native runtime packages target `linux-x64` and `win-x64`. The `GeoImageToKmzMapEditor` and `GeoImageToKmzLib` code namespaces are intentional and should remain stable.
 

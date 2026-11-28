@@ -692,7 +692,7 @@ public sealed class MapProjectService : IMapProjectService
 
     public async Task AutoSaveProjectAsync(GeoExtent currentViewportExtent, MapProjectExportData? exportData = null)
     {
-        string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TifToKmzMapEditor");
+        string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GeoImageToKmzMapEditor");
         Directory.CreateDirectory(autoSaveDir);
         string autoSavePath = Path.Combine(autoSaveDir, "autosave.gtk");
 
@@ -751,7 +751,7 @@ public sealed class MapProjectService : IMapProjectService
             }
         }
 
-        string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TifToKmzMapEditor");
+        string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GeoImageToKmzMapEditor");
         string autoSavePath = Path.Combine(autoSaveDir, "autosave.gtk");
 
         string? pathToLoad = File.Exists(autoSavePath) ? autoSavePath : null;
@@ -787,7 +787,7 @@ public sealed class MapProjectService : IMapProjectService
     private static string GetLastProjectConfigPath()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "TifToKmzMapEditor", _lastProjectConfigFileName);
+        return Path.Combine(appData, "GeoImageToKmzMapEditor", _lastProjectConfigFileName);
     }
 
     private static string? GetLastOpenedProjectPath()
@@ -845,7 +845,7 @@ public sealed class MapProjectService : IMapProjectService
     {
         try
         {
-            string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "TifToKmzMapEditor");
+            string autoSaveDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GeoImageToKmzMapEditor");
             string autoSavePath = Path.Combine(autoSaveDir, "autosave.gtk");
             if (File.Exists(autoSavePath))
             {

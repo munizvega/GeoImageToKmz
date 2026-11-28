@@ -17,7 +17,7 @@ using OSGeo.OSR;
 
 namespace GeoImageToKmzLib.Kmz;
 
-/// <summary>Shared conversion workflow used by the command-line and graphical applications.</summary>
+/// <summary>Shared conversion workflow used by the map editor.</summary>
 public sealed class KmzConversionService : IKmzConversionService
 {
     private readonly IGpxImageTool _gpxImageTool;
@@ -90,7 +90,7 @@ public sealed class KmzConversionService : IKmzConversionService
             throw new ArgumentException(Strings.ErrorInvalidWorkspacePath, nameof(options));
         }
 
-        string runWorkspace = Path.Combine(Path.GetFullPath(workspace), $"tif2kmz_{Guid.NewGuid():N}");
+        string runWorkspace = Path.Combine(Path.GetFullPath(workspace), $"geoimagetokmz_{Guid.NewGuid():N}");
         Directory.CreateDirectory(runWorkspace);
         string cropped = Path.Combine(runWorkspace, $"temp_cropped_{Guid.NewGuid():N}.tif");
 

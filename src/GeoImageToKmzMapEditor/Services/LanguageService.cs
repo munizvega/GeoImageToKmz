@@ -104,7 +104,7 @@ public sealed class LanguageService : ILanguageService
     private static string GetConfigFilePath()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "TifToKmzMapEditor", _configFileName);
+        return Path.Combine(appData, "GeoImageToKmzMapEditor", _configFileName);
     }
 
     private static string NormalizeLanguage(string? cultureCode)

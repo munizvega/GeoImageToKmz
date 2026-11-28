@@ -116,44 +116,4 @@
   <data name="StepCompleted" xml:space="preserve">
     <value>Conversión completada.</value>
   </data>
-  <data name="ConsoleUsage" xml:space="preserve">
-    <value>Uso: TifToKmz --gpx &lt;ruta&gt; --imagesPath &lt;ruta&gt; --outputPath &lt;ruta&gt; [--config &lt;ruta&gt;]</value>
-  </data>
-  <data name="ConsoleHelpOptions" xml:space="preserve">
-    <value>Opciones:
-  --gpx &lt;ruta&gt;         Ruta al archivo GPX del track.
-  --imagesPath &lt;ruta&gt;  Ruta al directorio de imágenes TIFF.
-  --outputPath &lt;ruta&gt;  Ruta al archivo KMZ de salida.
-  --config &lt;ruta&gt;      Ruta opcional al archivo de configuración appsettings.json.</value>
-  </data>
-  <data name="ConsoleHelpLanguageComment" xml:space="preserve">
-    <value>El idioma se puede configurar en appsettings.json mediante la propiedad 'Language' (por ejemplo, 'es', 'en', 'fr', 'de', o vacío/'system' para el idioma predeterminado del sistema).</value>
-  </data>
-  <data name="ConsoleStartingProcessing" xml:space="preserve">
-    <value>Iniciando procesamiento...</value>
-  </data>
-  <data name="ConsoleGpxPath" xml:space="preserve">
-    <value>Ruta GPX: {0}</value>
-  </data>
-  <data name="ConsoleImagesPath" xml:space="preserve">
-    <value>Ruta de imágenes: {0}</value>
-  </data>
-  <data name="ConsoleOutputPath" xml:space="preserve">
-    <value>Ruta de salida: {0}</value>
-  </data>
-  <data name="ConsoleProgressFormat" xml:space="preserve">
-    <value>[Progreso] {0}</value>
-  </data>
-  <data name="ConsoleDetailedProgressFormat" xml:space="preserve">
-    <value>[Progreso] {0:F0}%</value>
-  </data>
-  <data name="ConsoleDone" xml:space="preserve">
-    <value>Completado.</value>
-  </data>
-  <data name="ConsoleErrorDuringProcessing" xml:space="preserve">
-    <value>Error durante el procesamiento: {0}</value>
-  </data>
-  <data name="ErrorInvalidPathCharacters" xml:space="preserve">
-    <value>La ruta proporcionada para {0} contiene caracteres no válidos: {1}</value>
-  </data>
 </root>

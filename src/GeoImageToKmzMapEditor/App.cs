@@ -29,7 +29,7 @@ public sealed class App : Application
     {
         ServiceCollection serviceCollection = new();
         serviceCollection.AddLogging(b => b.AddConsole());
-        serviceCollection.AddTifToKmz();
+        serviceCollection.AddGeoImageToKmz();
 
         serviceCollection.AddSingleton<IGeoRasterRenderer, GdalRasterRenderer>();
         serviceCollection.AddSingleton<IMapProjectService, MapProjectService>();

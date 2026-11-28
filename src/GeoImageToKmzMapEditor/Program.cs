@@ -16,8 +16,26 @@ internal static class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        MigrateLegacyAppDataDirectory(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
         InitializeGdal();
         BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
+    }
+
+    internal static void MigrateLegacyAppDataDirectory(string appDataDirectory)
+    {
+        try
+        {
+            string legacyDirectory = Path.Combine(appDataDirectory, "TifToKmzMapEditor");
+            string currentDirectory = Path.Combine(appDataDirectory, "GeoImageToKmzMapEditor");
+            if (Directory.Exists(legacyDirectory) && !Directory.Exists(currentDirectory))
+            {
+                Directory.Move(legacyDirectory, currentDirectory);
+            }
+        }
+        catch
+        {
+            // Do not prevent the application from starting if migration fails.
+        }
     }
 
     public static AppBuilder BuildAvaloniaApp()

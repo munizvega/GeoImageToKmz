@@ -38,16 +38,4 @@ public static class Strings
     public static string StepExportingJpeg => GetString(nameof(StepExportingJpeg));
     public static string StepBuildingKmz => GetString(nameof(StepBuildingKmz));
     public static string StepCompleted => GetString(nameof(StepCompleted));
-    public static string ConsoleUsage => GetString(nameof(ConsoleUsage));
-    public static string ConsoleHelpOptions => GetString(nameof(ConsoleHelpOptions));
-    public static string ConsoleHelpLanguageComment => GetString(nameof(ConsoleHelpLanguageComment));
-    public static string ConsoleStartingProcessing => GetString(nameof(ConsoleStartingProcessing));
-    public static string ConsoleGpxPath => GetString(nameof(ConsoleGpxPath));
-    public static string ConsoleImagesPath => GetString(nameof(ConsoleImagesPath));
-    public static string ConsoleOutputPath => GetString(nameof(ConsoleOutputPath));
-    public static string ConsoleProgressFormat => GetString(nameof(ConsoleProgressFormat));
-    public static string ConsoleDetailedProgressFormat => GetString(nameof(ConsoleDetailedProgressFormat));
-    public static string ConsoleDone => GetString(nameof(ConsoleDone));
-    public static string ConsoleErrorDuringProcessing => GetString(nameof(ConsoleErrorDuringProcessing));
-    public static string ErrorInvalidPathCharacters => GetString(nameof(ErrorInvalidPathCharacters));
 }

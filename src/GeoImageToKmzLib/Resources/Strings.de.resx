@@ -21,20 +21,4 @@
   <data name="StepExportingJpeg"><value>Kacheln als JPEG exportieren...</value></data>
   <data name="StepBuildingKmz"><value>KMZ-Datei erstellen...</value></data>
   <data name="StepCompleted"><value>Konvertierung abgeschlossen.</value></data>
-  <data name="ConsoleUsage"><value>Verwendung: TifToKmz --gpx &lt;pfad&gt; --imagesPath &lt;pfad&gt; --outputPath &lt;pfad&gt; [--config &lt;pfad&gt;]</value></data>
-  <data name="ConsoleHelpOptions" xml:space="preserve"><value>Optionen:
-  --gpx &lt;pfad&gt;         Pfad zur GPX-Trackdatei.
-  --imagesPath &lt;pfad&gt;  Pfad zum Ordner mit TIFF-Bildern.
-  --outputPath &lt;pfad&gt;  Pfad zur KMZ-Ausgabedatei.
-  --config &lt;pfad&gt;      Optionaler Pfad zu einer benutzerdefinierten appsettings.json-Konfigurationsdatei.</value></data>
-  <data name="ConsoleHelpLanguageComment"><value>Die Sprache kann in appsettings.json über die Eigenschaft „Language“ konfiguriert werden (z. B. „es“, „en“, „fr“, „de“ oder leer/„system“ für die Systemsprache).</value></data>
-  <data name="ConsoleStartingProcessing"><value>Verarbeitung wird gestartet...</value></data>
-  <data name="ConsoleGpxPath"><value>GPX-Pfad: {0}</value></data>
-  <data name="ConsoleImagesPath"><value>Bilderpfad: {0}</value></data>
-  <data name="ConsoleOutputPath"><value>Ausgabepfad: {0}</value></data>
-  <data name="ConsoleProgressFormat"><value>[Fortschritt] {0}</value></data>
-  <data name="ConsoleDetailedProgressFormat"><value>[Fortschritt] {0:F0} %</value></data>
-  <data name="ConsoleDone"><value>Fertig.</value></data>
-  <data name="ConsoleErrorDuringProcessing"><value>Fehler bei der Verarbeitung: {0}</value></data>
-  <data name="ErrorInvalidPathCharacters"><value>Der für {0} angegebene Pfad enthält ungültige Zeichen: {1}</value></data>
 </root>

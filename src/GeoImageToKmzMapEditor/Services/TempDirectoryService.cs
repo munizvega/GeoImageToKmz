@@ -22,7 +22,7 @@ public sealed class TempDirectoryService : ITempDirectoryService
                 return _customTempDirectory;
             }
 
-            return Path.Combine(Path.GetTempPath(), "TifToKmzMapEditor");
+            return Path.Combine(Path.GetTempPath(), "GeoImageToKmzMapEditor");
         }
     }
 
@@ -234,6 +234,6 @@ public sealed class TempDirectoryService : ITempDirectoryService
     private static string GetConfigFilePath()
     {
         string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        return Path.Combine(appData, "TifToKmzMapEditor", _configFileName);
+        return Path.Combine(appData, "GeoImageToKmzMapEditor", _configFileName);
     }
 }
