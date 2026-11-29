@@ -67,6 +67,10 @@
   <data name="KmzExportSaveDialogTitle"><value>Enregistrer le fichier KMZ</value></data>
   <data name="KmzExportKmzFilter"><value>Fichiers KMZ (*.kmz)</value></data>
   <data name="KmzExportErrorOutputPath"><value>Indiquez un chemin de sortie valide.</value></data>
+  <data name="KmzExportOverwriteTitle"><value>Confirmer le remplacement</value></data>
+  <data name="KmzExportOverwriteConfirmation"><value>Le fichier de sortie existe déjà :
+{0}
+Voulez-vous le remplacer ?</value></data>
   <data name="KmzExportErrorNoLayers"><value>Aucune couche visible à exporter.</value></data>
   <data name="KmzExportErrorNoCrop"><value>Aucune étendue de découpage n'est sélectionnée.</value></data>
   <data name="NewProject"><value>Nouveau projet</value></data>

@@ -254,6 +254,14 @@
   <data name="KmzExportErrorOutputPath" xml:space="preserve">
     <value>Indica una ruta de salida válida.</value>
   </data>
+  <data name="KmzExportOverwriteTitle" xml:space="preserve">
+    <value>Confirmar sobrescritura</value>
+  </data>
+  <data name="KmzExportOverwriteConfirmation" xml:space="preserve">
+    <value>El fichero de salida ya existe:
+{0}
+¿Quieres sobrescribirlo?</value>
+  </data>
   <data name="KmzExportErrorNoLayers" xml:space="preserve">
     <value>No hay capas visibles para exportar.</value>
   </data>

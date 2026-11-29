@@ -67,6 +67,10 @@
   <data name="KmzExportSaveDialogTitle"><value>KMZ-Datei speichern</value></data>
   <data name="KmzExportKmzFilter"><value>KMZ-Dateien (*.kmz)</value></data>
   <data name="KmzExportErrorOutputPath"><value>Geben Sie einen gültigen Ausgabepfad an.</value></data>
+  <data name="KmzExportOverwriteTitle"><value>Überschreiben bestätigen</value></data>
+  <data name="KmzExportOverwriteConfirmation"><value>Die Ausgabedatei ist bereits vorhanden:
+{0}
+Möchten Sie sie überschreiben?</value></data>
   <data name="KmzExportErrorNoLayers"><value>Keine sichtbaren Ebenen zum Exportieren vorhanden.</value></data>
   <data name="KmzExportErrorNoCrop"><value>Es wurde kein Ausschnitt ausgewählt.</value></data>
   <data name="NewProject"><value>Neues Projekt</value></data>

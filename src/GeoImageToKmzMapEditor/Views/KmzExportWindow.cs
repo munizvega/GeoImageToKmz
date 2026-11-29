@@ -72,6 +72,7 @@ public sealed class KmzExportWindow : Window
     private readonly Button _cancelExportButton = new() { Content = Strings.ExportCancelButton, Padding = new Avalonia.Thickness(16, 8), IsVisible = false };
     private readonly Button _closeButton = new() { Content = Strings.ButtonCancel, Padding = new Avalonia.Thickness(16, 8) };
     private CancellationTokenSource? _exportCts;
+    private bool _isConfirmingOverwrite;
 
     public KmzExportWindow(MainViewModel mainVm)
     {
@@ -487,6 +488,11 @@ public sealed class KmzExportWindow : Window
 
     private async void ExportClick(object? sender, RoutedEventArgs e)
     {
+        if (_isConfirmingOverwrite || _exportCts != null)
+        {
+            return;
+        }
+
         string output = _outputPath.Text?.Trim() ?? string.Empty;
         if (string.IsNullOrWhiteSpace(output))
         {
@@ -534,6 +540,41 @@ public sealed class KmzExportWindow : Window
             .Select(l => l.FilePath)
             .Distinct()
             .ToList();
+
+        try
+        {
+            IEnumerable<string> sourceFiles = mode == ExportAreaMode.TrackContour && selectedTrack != null
+                ? inputFiles.Append(selectedTrack.FilePath)
+                : inputFiles;
+            KmzOutputPathValidator.ValidateDoesNotOverwriteInputs(sourceFiles, output);
+        }
+        catch (Exception ex)
+        {
+            _statusText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.KmzExportErrorPrefix, ex.Message);
+            return;
+        }
+
+        if (File.Exists(output))
+        {
+            _isConfirmingOverwrite = true;
+            _exportButton.IsEnabled = false;
+            try
+            {
+                if (!await KmzOutputOverwriteDialog.ShowAsync(this, output))
+                {
+                    return;
+                }
+            }
+            finally
+            {
+                _isConfirmingOverwrite = false;
+                if (_exportCts == null)
+                {
+                    _exportButton.IsEnabled = true;
+                }
+            }
+        }
+
         List<GeoExtent> selectedTilesSnapshot = _mainVm.Export.SelectedTiles.ToList();
         int totalSteps = mode switch
         {

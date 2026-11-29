@@ -84,6 +84,8 @@ public static class Strings
     public static string KmzExportSaveDialogTitle => GetString(nameof(KmzExportSaveDialogTitle));
     public static string KmzExportKmzFilter => GetString(nameof(KmzExportKmzFilter));
     public static string KmzExportErrorOutputPath => GetString(nameof(KmzExportErrorOutputPath));
+    public static string KmzExportOverwriteTitle => GetString(nameof(KmzExportOverwriteTitle));
+    public static string KmzExportOverwriteConfirmation => GetString(nameof(KmzExportOverwriteConfirmation));
     public static string KmzExportErrorNoLayers => GetString(nameof(KmzExportErrorNoLayers));
     public static string KmzExportErrorNoCrop => GetString(nameof(KmzExportErrorNoCrop));
     public static string NewProject => GetString(nameof(NewProject));

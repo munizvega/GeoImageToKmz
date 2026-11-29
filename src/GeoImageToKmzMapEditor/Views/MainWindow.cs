@@ -1621,7 +1621,8 @@ public sealed class MainWindow : Window
             Foreground = new SolidColorBrush(Color.FromRgb(80, 90, 105))
         };
 
-        exportBtn.Click += async (_, _) => await _viewModel.Export.ExportKmzAsync();
+        exportBtn.Click += async (_, _) => await _viewModel.Export.ExportKmzAsync(
+            outputPath => KmzOutputOverwriteDialog.ShowAsync(this, outputPath));
         cancelBtn.Click += (_, _) => _viewModel.Export.CancelExport();
 
         actionCard.Children.Add(exportBtn);

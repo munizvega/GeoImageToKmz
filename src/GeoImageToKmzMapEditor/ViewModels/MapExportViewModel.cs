@@ -74,6 +74,7 @@ public sealed class MapExportViewModel : ViewModelBase
     private bool _lockTileSize = true;
     private bool _selectTrackTiles;
     private bool _isExporting;
+    private bool _isAwaitingOverwriteConfirmation;
     private bool _isCancelling;
     private int _currentStep;
     private int _totalSteps;
@@ -1085,9 +1086,11 @@ public sealed class MapExportViewModel : ViewModelBase
         }
     }
 
-    public async Task ExportKmzAsync()
+    public async Task ExportKmzAsync(Func<string, Task<bool>> confirmOverwriteAsync)
     {
-        if (IsExporting)
+        ArgumentNullException.ThrowIfNull(confirmOverwriteAsync);
+
+        if (IsExporting || _isAwaitingOverwriteConfirmation)
         {
             return;
         }
@@ -1184,6 +1187,22 @@ public sealed class MapExportViewModel : ViewModelBase
             HasStatusSuccess = false;
             StatusMessage = string.Format(CultureInfo.CurrentCulture, Strings.KmzExportErrorPrefix, ex.Message);
             return;
+        }
+
+        if (File.Exists(fullOutputPath))
+        {
+            _isAwaitingOverwriteConfirmation = true;
+            try
+            {
+                if (!await confirmOverwriteAsync(fullOutputPath))
+                {
+                    return;
+                }
+            }
+            finally
+            {
+                _isAwaitingOverwriteConfirmation = false;
+            }
         }
 
         List<GeoExtent> selectedTilesSnapshot = SelectedTiles.ToList();

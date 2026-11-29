@@ -254,6 +254,14 @@
   <data name="KmzExportErrorOutputPath" xml:space="preserve">
     <value>Please specify a valid output path.</value>
   </data>
+  <data name="KmzExportOverwriteTitle" xml:space="preserve">
+    <value>Confirm overwrite</value>
+  </data>
+  <data name="KmzExportOverwriteConfirmation" xml:space="preserve">
+    <value>The output file already exists:
+{0}
+Do you want to overwrite it?</value>
+  </data>
   <data name="KmzExportErrorNoLayers" xml:space="preserve">
     <value>No visible layers to export.</value>
   </data>
