@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Text.Json;
+using Microsoft.VisualBasic.FileIO;
 
 namespace GeoImageToKmzMapEditor.Services;
 
@@ -70,33 +72,28 @@ public sealed class TempDirectoryService : ITempDirectoryService
             return 0;
         }
 
-        long totalSize = 0;
         try
         {
-            DirectoryInfo di = new(dir);
-            foreach (FileInfo fi in di.EnumerateFiles("*", SearchOption.AllDirectories))
-            {
-                try
-                {
-                    totalSize += fi.Length;
-                }
-                catch
-                {
-                    // Ignore file access errors
-                }
-            }
+            return GetDirectorySize(new DirectoryInfo(dir));
         }
-        catch
+        catch (IOException)
         {
-            // Ignore directory enumeration errors
+            return 0;
         }
-
-        return totalSize;
+        catch (UnauthorizedAccessException)
+        {
+            return 0;
+        }
     }
 
     public (int deletedFiles, int deletedDirs, long freedBytes) ClearTempDirectory()
     {
         string dir = EffectiveTempDirectory;
+        if (!OperatingSystem.IsLinux() && !OperatingSystem.IsWindows())
+        {
+            throw new PlatformNotSupportedException("Moving temporary files to the trash is supported only on Linux and Windows.");
+        }
+
         if (!Directory.Exists(dir))
         {
             return (0, 0, 0);
@@ -108,34 +105,49 @@ public sealed class TempDirectoryService : ITempDirectoryService
 
         DirectoryInfo di = new(dir);
 
-        foreach (FileInfo fi in di.EnumerateFiles("*", SearchOption.TopDirectoryOnly))
+        foreach (FileSystemInfo entry in di.EnumerateFileSystemInfos())
         {
-            try
-            {
-                long length = fi.Length;
-                fi.Delete();
-                deletedFiles++;
-                freedBytes += length;
-            }
-            catch
-            {
-                // File locked or in use
-            }
-        }
+            FileAttributes attributes = entry.Attributes;
+            bool isDirectory = (attributes & FileAttributes.Directory) != 0;
+            bool isLink = (attributes & FileAttributes.ReparsePoint) != 0;
+            long size = isLink ? 0 : isDirectory ? GetDirectorySize((DirectoryInfo)entry) : ((FileInfo)entry).Length;
 
-        foreach (DirectoryInfo subDi in di.EnumerateDirectories("*", SearchOption.TopDirectoryOnly))
-        {
-            try
+            if (OperatingSystem.IsLinux())
             {
-                long subSize = GetDirectorySize(subDi);
-                subDi.Delete(true);
+                ProcessStartInfo startInfo = new("gio")
+                {
+                    UseShellExecute = false,
+                    RedirectStandardError = true
+                };
+                startInfo.ArgumentList.Add("trash");
+                startInfo.ArgumentList.Add("--");
+                startInfo.ArgumentList.Add(entry.FullName);
+                using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException("Could not start gio trash.");
+                string error = process.StandardError.ReadToEnd();
+                process.WaitForExit();
+                if (process.ExitCode != 0)
+                {
+                    throw new IOException($"Could not move '{entry.FullName}' to the trash: {error.Trim()}");
+                }
+            }
+            else if (isDirectory)
+            {
+                FileSystem.DeleteDirectory(entry.FullName, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+            }
+            else
+            {
+                FileSystem.DeleteFile(entry.FullName, UIOption.OnlyErrorDialogs, RecycleOption.SendToRecycleBin, UICancelOption.ThrowException);
+            }
+
+            if (isDirectory)
+            {
                 deletedDirs++;
-                freedBytes += subSize;
             }
-            catch
+            else
             {
-                // Subdirectory locked or in use
+                deletedFiles++;
             }
+            freedBytes += size;
         }
 
         return (deletedFiles, deletedDirs, freedBytes);
@@ -144,23 +156,15 @@ public sealed class TempDirectoryService : ITempDirectoryService
     private static long GetDirectorySize(DirectoryInfo dirInfo)
     {
         long size = 0;
-        try
+        EnumerationOptions options = new()
         {
-            foreach (FileInfo fi in dirInfo.EnumerateFiles("*", SearchOption.AllDirectories))
-            {
-                try
-                {
-                    size += fi.Length;
-                }
-                catch
-                {
-                    // Ignore
-                }
-            }
-        }
-        catch
+            RecurseSubdirectories = true,
+            AttributesToSkip = FileAttributes.ReparsePoint,
+            IgnoreInaccessible = false
+        };
+        foreach (FileInfo fi in dirInfo.EnumerateFiles("*", options))
         {
-            // Ignore
+            size += fi.Length;
         }
         return size;
     }

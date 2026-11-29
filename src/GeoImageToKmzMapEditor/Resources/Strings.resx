@@ -522,8 +522,11 @@
     <value>Espacio ocupado: {0:F2} MB</value>
   </data>
   <data name="TempDirectoryClearedSuccess" xml:space="preserve">
-    <value>Directorio temporal vaciado ({0} archivos, {1} carpetas eliminadas, {2:F2} MB liberados).</value>
+    <value>Directorio temporal vaciado ({0} archivos y {1} carpetas movidos a la papelera, {2:F2} MB).</value>
   </data>
+  <data name="TempDirectoryClearConfirmation" xml:space="preserve"><value>Todos los archivos y carpetas de «{0}» se moverán a la papelera. ¿Desea continuar?</value></data>
+  <data name="TempDirectoryClearError" xml:space="preserve"><value>No se pudo vaciar completamente el directorio temporal. Algunos elementos pueden haberse movido a la papelera: {0}</value></data>
+  <data name="ButtonAccept" xml:space="preserve"><value>Aceptar</value></data>
   <data name="TempDirectoryUpdatedStatus" xml:space="preserve">
     <value>Directorio temporal actualizado: {0}</value>
   </data>

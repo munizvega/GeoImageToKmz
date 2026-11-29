@@ -156,7 +156,10 @@
   <data name="ButtonClearTemp"><value>Temporäres Verzeichnis leeren</value></data>
   <data name="ButtonSave"><value>Speichern</value></data>
   <data name="TempDirectorySizeFormat"><value>Belegter Speicherplatz: {0:F2} MB</value></data>
-  <data name="TempDirectoryClearedSuccess"><value>Temporäres Verzeichnis geleert ({0} Dateien, {1} Ordner gelöscht, {2:F2} MB freigegeben).</value></data>
+  <data name="TempDirectoryClearedSuccess"><value>Temporäres Verzeichnis geleert ({0} Dateien und {1} Ordner in den Papierkorb verschoben, {2:F2} MB).</value></data>
+  <data name="TempDirectoryClearConfirmation"><value>Alle Dateien und Ordner in „{0}“ werden in den Papierkorb verschoben. Fortfahren?</value></data>
+  <data name="TempDirectoryClearError"><value>Das temporäre Verzeichnis konnte nicht vollständig geleert werden. Einige Elemente wurden möglicherweise in den Papierkorb verschoben: {0}</value></data>
+  <data name="ButtonAccept"><value>OK</value></data>
   <data name="TempDirectoryUpdatedStatus"><value>Temporäres Verzeichnis aktualisiert: {0}</value></data>
   <data name="SelectTempFolderDialogTitle"><value>Ordner für temporäre Dateien auswählen</value></data>
   <data name="SearchTrackOrMapWatermark"><value>Track oder Karte suchen...</value></data>

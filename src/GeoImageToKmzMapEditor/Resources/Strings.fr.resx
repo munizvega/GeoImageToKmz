@@ -156,7 +156,10 @@
   <data name="ButtonClearTemp"><value>Vider le dossier temporaire</value></data>
   <data name="ButtonSave"><value>Enregistrer</value></data>
   <data name="TempDirectorySizeFormat"><value>Espace utilisé : {0:F2} Mo</value></data>
-  <data name="TempDirectoryClearedSuccess"><value>Dossier temporaire vidé ({0} fichiers, {1} dossiers supprimés, {2:F2} Mo libérés).</value></data>
+  <data name="TempDirectoryClearedSuccess"><value>Dossier temporaire vidé ({0} fichiers et {1} dossiers déplacés vers la corbeille, {2:F2} Mo).</value></data>
+  <data name="TempDirectoryClearConfirmation"><value>Tous les fichiers et dossiers de « {0} » seront déplacés vers la corbeille. Continuer ?</value></data>
+  <data name="TempDirectoryClearError"><value>Impossible de vider complètement le dossier temporaire. Certains éléments ont peut-être été déplacés vers la corbeille : {0}</value></data>
+  <data name="ButtonAccept"><value>OK</value></data>
   <data name="TempDirectoryUpdatedStatus"><value>Dossier temporaire mis à jour : {0}</value></data>
   <data name="SelectTempFolderDialogTitle"><value>Sélectionner le dossier temporaire</value></data>
   <data name="SearchTrackOrMapWatermark"><value>Rechercher un tracé ou une carte...</value></data>

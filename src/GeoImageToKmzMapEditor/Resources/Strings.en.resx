@@ -522,8 +522,11 @@
     <value>Used disk space: {0:F2} MB</value>
   </data>
   <data name="TempDirectoryClearedSuccess" xml:space="preserve">
-    <value>Temporary directory emptied ({0} files, {1} folders deleted, {2:F2} MB freed).</value>
+    <value>Temporary directory emptied ({0} files and {1} folders moved to the trash, {2:F2} MB).</value>
   </data>
+  <data name="TempDirectoryClearConfirmation" xml:space="preserve"><value>All files and folders in '{0}' will be moved to the trash. Continue?</value></data>
+  <data name="TempDirectoryClearError" xml:space="preserve"><value>Could not completely empty the temporary directory. Some items may have been moved to the trash: {0}</value></data>
+  <data name="ButtonAccept" xml:space="preserve"><value>OK</value></data>
   <data name="TempDirectoryUpdatedStatus" xml:space="preserve">
     <value>Temporary directory updated: {0}</value>
   </data>

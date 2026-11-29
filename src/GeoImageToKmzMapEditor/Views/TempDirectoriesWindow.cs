@@ -108,7 +108,7 @@ public sealed class TempDirectoriesWindow : Window
         Button clearBtn = CreateIconButton(
             _trashIconPath,
             Strings.ButtonClearTemp,
-            ClearTempDirectory);
+            async () => await ClearTempDirectory());
         Grid.SetColumn(clearBtn, 4);
         currentPathGrid.Children.Add(clearBtn);
 
@@ -235,11 +235,50 @@ public sealed class TempDirectoriesWindow : Window
         }
     }
 
-    private void ClearTempDirectory()
+    private async Task ClearTempDirectory()
     {
-        var (deletedFiles, deletedDirs, freedBytes) = _tempService.ClearTempDirectory();
-        double freedMb = freedBytes / (1024.0 * 1024.0);
-        _messageText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TempDirectoryClearedSuccess, deletedFiles, deletedDirs, freedMb);
+        Window dialog = new()
+        {
+            Title = Strings.ButtonClearTemp,
+            Width = 480,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            ShowInTaskbar = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner
+        };
+        StackPanel panel = new() { Margin = new Avalonia.Thickness(20), Spacing = 16 };
+        panel.Children.Add(new TextBlock
+        {
+            Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TempDirectoryClearConfirmation, _tempService.EffectiveTempDirectory),
+            TextWrapping = TextWrapping.Wrap
+        });
+        StackPanel buttons = new() { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 10 };
+        Button cancel = new() { Content = Strings.ButtonCancel, MinWidth = 80, IsCancel = true };
+        Button accept = new() { Content = Strings.ButtonAccept, MinWidth = 80 };
+        cancel.Click += (_, _) => dialog.Close(false);
+        accept.Click += (_, _) => dialog.Close(true);
+        buttons.Children.Add(cancel);
+        buttons.Children.Add(accept);
+        panel.Children.Add(buttons);
+        dialog.Content = panel;
+
+        if (!await dialog.ShowDialog<bool>(this))
+        {
+            return;
+        }
+
+        try
+        {
+            var (deletedFiles, deletedDirs, freedBytes) = _tempService.ClearTempDirectory();
+            double movedMb = freedBytes / (1024.0 * 1024.0);
+            _messageText.Foreground = Brushes.ForestGreen;
+            _messageText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TempDirectoryClearedSuccess, deletedFiles, deletedDirs, movedMb);
+        }
+        catch (Exception ex)
+        {
+            _messageText.Foreground = Brushes.Firebrick;
+            _messageText.Text = string.Format(System.Globalization.CultureInfo.CurrentCulture, Strings.TempDirectoryClearError, ex.Message);
+        }
         _onStatusUpdated(_messageText.Text);
         RefreshState();
     }

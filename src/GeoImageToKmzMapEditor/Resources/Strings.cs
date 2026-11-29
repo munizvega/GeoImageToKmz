@@ -192,6 +192,9 @@ public static class Strings
     public static string ButtonSave => GetString(nameof(ButtonSave));
     public static string TempDirectorySizeFormat => GetString(nameof(TempDirectorySizeFormat));
     public static string TempDirectoryClearedSuccess => GetString(nameof(TempDirectoryClearedSuccess));
+    public static string TempDirectoryClearConfirmation => GetString(nameof(TempDirectoryClearConfirmation));
+    public static string TempDirectoryClearError => GetString(nameof(TempDirectoryClearError));
+    public static string ButtonAccept => GetString(nameof(ButtonAccept));
     public static string TempDirectoryUpdatedStatus => GetString(nameof(TempDirectoryUpdatedStatus));
     public static string SelectTempFolderDialogTitle => GetString(nameof(SelectTempFolderDialogTitle));
     public static string SearchTrackOrMapWatermark => GetString(nameof(SearchTrackOrMapWatermark));
