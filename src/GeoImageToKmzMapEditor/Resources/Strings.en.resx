@@ -314,6 +314,12 @@
   <data name="ProjectSaveError" xml:space="preserve">
     <value>Error saving project: {0}</value>
   </data>
+  <data name="ProjectRenameError" xml:space="preserve">
+    <value>Error renaming project: {0}</value>
+  </data>
+  <data name="ProjectRenameDestinationExists" xml:space="preserve">
+    <value>A project with that name already exists.</value>
+  </data>
   <data name="ProjectOpenError" xml:space="preserve">
     <value>Error opening project: {0}</value>
   </data>

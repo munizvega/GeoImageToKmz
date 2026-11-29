@@ -87,6 +87,8 @@
   <data name="ProjectLoadedStatus"><value>Projekt geladen: {0}</value></data>
   <data name="ProjectNewStatus"><value>Neues Projekt erstellt.</value></data>
   <data name="ProjectSaveError"><value>Fehler beim Speichern des Projekts: {0}</value></data>
+  <data name="ProjectRenameError"><value>Fehler beim Umbenennen des Projekts: {0}</value></data>
+  <data name="ProjectRenameDestinationExists"><value>Ein Projekt mit diesem Namen existiert bereits.</value></data>
   <data name="ProjectOpenError"><value>Fehler beim Öffnen des Projekts: {0}</value></data>
   <data name="ExportKmz"><value>Als KMZ exportieren</value></data>
   <data name="ExportKmzToolTip"><value>Die gesamte Karte oder den zugeschnittenen Bereich als KMZ-Datei exportieren</value></data>

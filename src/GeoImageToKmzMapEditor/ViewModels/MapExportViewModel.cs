@@ -53,6 +53,7 @@ public sealed class MapExportViewModel : ViewModelBase
 {
     private const string _configFileName = "export.editor.json";
     private readonly MainViewModel _mainVm;
+    private readonly string _configuredOutputDirectory;
     private string _outputDirectory = string.Empty;
     private string _kmzFileName = Strings.DefaultKmzName;
     private int _tileSize = 1024;
@@ -86,6 +87,8 @@ public sealed class MapExportViewModel : ViewModelBase
     private bool _hasStatusError;
     private bool _hasStatusSuccess;
     private bool _isSuppressingDirty;
+    private bool _hasCustomOutputDirectory;
+    private bool _hasCustomKmzFileName;
     private CancellationTokenSource? _exportCts;
 
     public ObservableCollection<ExportAreaModeOption> AvailableModes { get; } = new();
@@ -97,13 +100,9 @@ public sealed class MapExportViewModel : ViewModelBase
     {
         _mainVm = mainVm ?? throw new ArgumentNullException(nameof(mainVm));
         LoadConfig();
+        _configuredOutputDirectory = _outputDirectory;
 
-        string cleanName = _mainVm.ProjectTitleText.Trim();
-        foreach (char c in Path.GetInvalidFileNameChars())
-        {
-            cleanName = cleanName.Replace(c, '_');
-        }
-        _kmzFileName = !string.IsNullOrWhiteSpace(cleanName) ? $"{cleanName}.kmz" : Strings.DefaultKmzName;
+        _kmzFileName = GetDefaultKmzFileName(_mainVm.ProjectTitleText);
 
         SelectedTiles.CollectionChanged += (_, _) =>
         {
@@ -150,6 +149,11 @@ public sealed class MapExportViewModel : ViewModelBase
         {
             if (SetField(ref _outputDirectory, value))
             {
+                if (!_isSuppressingDirty)
+                {
+                    _hasCustomOutputDirectory = true;
+                }
+
                 if (!string.IsNullOrWhiteSpace(value) && Directory.Exists(value))
                 {
                     SaveConfig();
@@ -161,7 +165,13 @@ public sealed class MapExportViewModel : ViewModelBase
     public string KmzFileName
     {
         get => _kmzFileName;
-        set => SetField(ref _kmzFileName, value);
+        set
+        {
+            if (SetField(ref _kmzFileName, value) && !_isSuppressingDirty)
+            {
+                _hasCustomKmzFileName = true;
+            }
+        }
     }
 
     public int TileSize
@@ -597,11 +607,13 @@ public sealed class MapExportViewModel : ViewModelBase
             if (!string.IsNullOrWhiteSpace(data.OutputDirectory))
             {
                 OutputDirectory = data.OutputDirectory;
+                _hasCustomOutputDirectory = true;
             }
 
             if (!string.IsNullOrWhiteSpace(data.KmzFileName))
             {
                 KmzFileName = data.KmzFileName;
+                _hasCustomKmzFileName = true;
             }
 
             TileSize = data.TileSize;
@@ -995,24 +1007,16 @@ public sealed class MapExportViewModel : ViewModelBase
 
     public void UpdateProjectDefaults(string projectName, string? projectFilePath)
     {
+        bool wasSuppressingDirty = _isSuppressingDirty;
         _isSuppressingDirty = true;
         try
         {
-            if (!string.IsNullOrWhiteSpace(projectName))
+            if (!_hasCustomKmzFileName && !string.IsNullOrWhiteSpace(projectName))
             {
-                string cleanName = projectName.Trim();
-                foreach (char c in Path.GetInvalidFileNameChars())
-                {
-                    cleanName = cleanName.Replace(c, '_');
-                }
-
-                if (!string.IsNullOrWhiteSpace(cleanName))
-                {
-                    KmzFileName = $"{cleanName}.kmz";
-                }
+                KmzFileName = GetDefaultKmzFileName(projectName);
             }
 
-            if (!string.IsNullOrWhiteSpace(projectFilePath))
+            if (!_hasCustomOutputDirectory && !string.IsNullOrWhiteSpace(projectFilePath))
             {
                 string? dir = Path.GetDirectoryName(projectFilePath);
                 if (!string.IsNullOrWhiteSpace(dir) && Directory.Exists(dir))
@@ -1023,8 +1027,37 @@ public sealed class MapExportViewModel : ViewModelBase
         }
         finally
         {
-            _isSuppressingDirty = false;
+            _isSuppressingDirty = wasSuppressingDirty;
         }
+    }
+
+    public void ResetProjectDefaults()
+    {
+        _hasCustomOutputDirectory = false;
+        _hasCustomKmzFileName = false;
+
+        bool wasSuppressingDirty = _isSuppressingDirty;
+        _isSuppressingDirty = true;
+        try
+        {
+            OutputDirectory = _configuredOutputDirectory;
+            KmzFileName = GetDefaultKmzFileName(_mainVm.ProjectTitleText);
+        }
+        finally
+        {
+            _isSuppressingDirty = wasSuppressingDirty;
+        }
+    }
+
+    private static string GetDefaultKmzFileName(string projectName)
+    {
+        string cleanName = projectName.Trim();
+        foreach (char c in Path.GetInvalidFileNameChars())
+        {
+            cleanName = cleanName.Replace(c, '_');
+        }
+
+        return !string.IsNullOrWhiteSpace(cleanName) ? $"{cleanName}.kmz" : Strings.DefaultKmzName;
     }
 
     public void UpdateCropInfo()
@@ -1135,6 +1168,21 @@ public sealed class MapExportViewModel : ViewModelBase
             HasStatusError = true;
             HasStatusSuccess = false;
             StatusMessage = Strings.ExportNoTilesSelectedError;
+            return;
+        }
+
+        try
+        {
+            IEnumerable<string> sourceFiles = useTrackCrop && selectedTrack != null
+                ? inputFiles.Append(selectedTrack.FilePath)
+                : inputFiles;
+            KmzOutputPathValidator.ValidateDoesNotOverwriteInputs(sourceFiles, fullOutputPath);
+        }
+        catch (Exception ex)
+        {
+            HasStatusError = true;
+            HasStatusSuccess = false;
+            StatusMessage = string.Format(CultureInfo.CurrentCulture, Strings.KmzExportErrorPrefix, ex.Message);
             return;
         }
 

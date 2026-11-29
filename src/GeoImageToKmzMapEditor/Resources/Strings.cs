@@ -104,6 +104,8 @@ public static class Strings
     public static string ProjectLoadedStatus => GetString(nameof(ProjectLoadedStatus));
     public static string ProjectNewStatus => GetString(nameof(ProjectNewStatus));
     public static string ProjectSaveError => GetString(nameof(ProjectSaveError));
+    public static string ProjectRenameError => GetString(nameof(ProjectRenameError));
+    public static string ProjectRenameDestinationExists => GetString(nameof(ProjectRenameDestinationExists));
     public static string ProjectOpenError => GetString(nameof(ProjectOpenError));
     public static string ExportKmz => GetString(nameof(ExportKmz));
     public static string ExportKmzToolTip => GetString(nameof(ExportKmzToolTip));

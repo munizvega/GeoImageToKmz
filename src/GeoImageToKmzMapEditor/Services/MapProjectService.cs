@@ -142,26 +142,24 @@ public sealed class MapProjectService : IMapProjectService
 
         if (!string.IsNullOrWhiteSpace(project.FilePath) && File.Exists(project.FilePath))
         {
-            try
+            string? dir = Path.GetDirectoryName(project.FilePath);
+            if (!string.IsNullOrEmpty(dir))
             {
-                string? dir = Path.GetDirectoryName(project.FilePath);
-                if (!string.IsNullOrEmpty(dir))
+                string currentPath = Path.GetFullPath(project.FilePath);
+                string newPath = Path.Combine(dir, $"{cleanName}.gtk");
+                StringComparison pathComparison = OperatingSystem.IsWindows()
+                    ? StringComparison.OrdinalIgnoreCase
+                    : StringComparison.Ordinal;
+                if (!string.Equals(currentPath, newPath, pathComparison))
                 {
-                    string newPath = Path.Combine(dir, $"{cleanName}.gtk");
-                    if (!string.Equals(project.FilePath, newPath, StringComparison.OrdinalIgnoreCase))
+                    if (File.Exists(newPath))
                     {
-                        if (File.Exists(newPath))
-                        {
-                            File.Delete(newPath);
-                        }
-                        File.Move(project.FilePath, newPath);
-                        project.FilePath = newPath;
+                        throw new IOException(Strings.ProjectRenameDestinationExists);
                     }
+
+                    File.Move(currentPath, newPath);
+                    project.FilePath = newPath;
                 }
-            }
-            catch
-            {
-                // If file system rename fails, continue updating model
             }
         }
 

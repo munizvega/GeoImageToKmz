@@ -314,6 +314,12 @@
   <data name="ProjectSaveError" xml:space="preserve">
     <value>Error al guardar el proyecto: {0}</value>
   </data>
+  <data name="ProjectRenameError" xml:space="preserve">
+    <value>Error al renombrar el proyecto: {0}</value>
+  </data>
+  <data name="ProjectRenameDestinationExists" xml:space="preserve">
+    <value>Ya existe un proyecto con ese nombre.</value>
+  </data>
   <data name="ProjectOpenError" xml:space="preserve">
     <value>Error al abrir el proyecto: {0}</value>
   </data>

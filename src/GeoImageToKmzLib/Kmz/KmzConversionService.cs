@@ -72,10 +72,12 @@ public sealed class KmzConversionService : IKmzConversionService
             throw new ArgumentException(Strings.ErrorInvalidOutputPath, nameof(outputPath));
         }
 
+        KmzOutputPathValidator.ValidateDoesNotOverwriteInputs([gpxPath], outputPath);
         cancellationToken.ThrowIfCancellationRequested();
         InitializeGdal();
         ReportProgress(progress, progressReport, ConversionProgressReport.SearchingImages());
         string[] images = GdalHelper.FindSupportedRasterFiles(imagesPath).ToArray();
+        KmzOutputPathValidator.ValidateDoesNotOverwriteInputs(images.Append(gpxPath), outputPath);
         List<string> tiles = _gpxImageTool.GetImagesIntersectingGpx(gpxPath, images).ToList();
         cancellationToken.ThrowIfCancellationRequested();
         if (tiles.Count == 0)

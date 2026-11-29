@@ -186,21 +186,9 @@ public class GeoImageProcessor : IGeoImageProcessor
             Directory.CreateDirectory(Path.GetDirectoryName(finalOutput)!);
             cancellationToken.ThrowIfCancellationRequested();
             ReportProgress(progress, progressReport, ConversionProgressReport.CreatingKmz());
-            if (File.Exists(finalOutput))
-            {
-                File.Delete(finalOutput);
-            }
-
             string kml = Path.Combine(runDirectory, "doc.kml");
             WriteKml(jpegTiles, kml);
-            using (ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create))
-            {
-                archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
-                foreach ((string imagePath, _) in jpegTiles)
-                {
-                    archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
-                }
-            }
+            CreateKmzAtomically(kml, jpegTiles, finalOutput, inputFilePathsList);
 
             ReportProgress(progress, progressReport, ConversionProgressReport.Completed());
         }
@@ -454,21 +442,10 @@ public class GeoImageProcessor : IGeoImageProcessor
             Directory.CreateDirectory(Path.GetDirectoryName(finalOutput)!);
             cancellationToken.ThrowIfCancellationRequested();
             ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.CreatingKmz(), 6);
-            if (File.Exists(finalOutput))
-            {
-                File.Delete(finalOutput);
-            }
-
             string kml = Path.Combine(runDirectory, "doc.kml");
             WriteKml(jpegTiles, kml);
-            using (ZipArchive archive = ZipFile.Open(finalOutput, ZipArchiveMode.Create))
-            {
-                archive.CreateEntryFromFile(kml, "doc.kml", CompressionLevel.Optimal);
-                foreach ((string imagePath, _) in jpegTiles)
-                {
-                    archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
-                }
-            }
+            CreateKmzAtomically(kml, jpegTiles, finalOutput, inputFilePathsList);
+
             ReportSelectedTilesProgress(progress, progressReport, ConversionProgressReport.Completed(), 6);
         }
         finally
@@ -601,6 +578,53 @@ public class GeoImageProcessor : IGeoImageProcessor
         if (inputs.Length == 0 || inputs.Any(p => !File.Exists(p)))
         {
             throw new ArgumentException("At least one existing input image is required.", nameof(inputFilePaths));
+        }
+
+        KmzOutputPathValidator.ValidateDoesNotOverwriteInputs(inputs, outputFilePath);
+    }
+
+    private static void CreateKmzAtomically(
+        string kmlPath,
+        IReadOnlyList<(string ImagePath, string GeoReferencePath)> jpegTiles,
+        string outputPath,
+        IEnumerable<string> inputFilePaths)
+    {
+        string outputDirectory = Path.GetDirectoryName(outputPath)!;
+        string temporaryOutputPath = Path.Combine(
+            outputDirectory,
+            $".{Path.GetFileName(outputPath)}.{Guid.NewGuid():N}.tmp");
+
+        try
+        {
+            using (ZipArchive archive = ZipFile.Open(temporaryOutputPath, ZipArchiveMode.Create))
+            {
+                archive.CreateEntryFromFile(kmlPath, "doc.kml", CompressionLevel.Optimal);
+                foreach ((string imagePath, _) in jpegTiles)
+                {
+                    archive.CreateEntryFromFile(imagePath, $"files/{Path.GetFileName(imagePath)}", CompressionLevel.Optimal);
+                }
+            }
+
+            KmzOutputPathValidator.ValidateDoesNotOverwriteInputs(inputFilePaths, outputPath);
+            File.Move(temporaryOutputPath, outputPath, overwrite: true);
+        }
+        finally
+        {
+            try
+            {
+                if (File.Exists(temporaryOutputPath))
+                {
+                    File.Delete(temporaryOutputPath);
+                }
+            }
+            catch (IOException)
+            {
+                // Preserve the original conversion error if temporary cleanup fails.
+            }
+            catch (UnauthorizedAccessException)
+            {
+                // Preserve the original conversion error if temporary cleanup fails.
+            }
         }
     }
 

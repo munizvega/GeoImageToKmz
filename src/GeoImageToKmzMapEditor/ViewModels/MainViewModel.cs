@@ -229,8 +229,9 @@ public sealed class MainViewModel : ViewModelBase
                 OnPropertyChanged(nameof(ProjectFilePath));
                 OnPropertyChanged(nameof(CanSave));
                 OnPropertyChanged(nameof(IsDirty));
-                Export.UpdateProjectDefaults(ProjectTitleText, ProjectFilePath);
             }
+
+            Export.UpdateProjectDefaults(ProjectTitleText, ProjectFilePath);
         }
         catch
         {
@@ -241,6 +242,7 @@ public sealed class MainViewModel : ViewModelBase
     public void NewProject()
     {
         MapProject proj = _projectService.CreateNewProject();
+        Export.ResetProjectDefaults();
         SelectedLayer = null;
         SelectedTreeItem = null;
         StatusMessage = Strings.ProjectNewStatus;
@@ -257,7 +259,13 @@ public sealed class MainViewModel : ViewModelBase
     {
         if (project != null)
         {
+            MapProject? activeProject = _projectService.ActiveProject;
             _projectService.CloseProject(project);
+            if (!ReferenceEquals(activeProject, _projectService.ActiveProject))
+            {
+                Export.ResetProjectDefaults();
+            }
+
             SelectedLayer = null;
             SelectedTreeItem = null;
             Viewport.InvalidateViewport();
@@ -277,7 +285,18 @@ public sealed class MainViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(item);
         if (item.Project != null)
         {
-            _projectService.RenameProject(item.Project, newName);
+            try
+            {
+                _projectService.RenameProject(item.Project, newName);
+            }
+            catch (Exception ex)
+            {
+                StatusMessage = string.Equals(ex.Message, Strings.ProjectRenameDestinationExists, StringComparison.Ordinal)
+                    ? ex.Message
+                    : string.Format(CultureInfo.CurrentCulture, Strings.ProjectRenameError, ex.Message);
+                return;
+            }
+
             item.NotifyTitleChanged();
             OnPropertyChanged(nameof(ProjectName));
             OnPropertyChanged(nameof(ProjectTitleText));
@@ -383,6 +402,8 @@ public sealed class MainViewModel : ViewModelBase
 
         try
         {
+            string fullTargetPath = Path.GetFullPath(targetPath);
+            Export.UpdateProjectDefaults(Path.GetFileNameWithoutExtension(fullTargetPath), fullTargetPath);
             await _projectService.SaveProjectAsync(targetPath, Viewport.CurrentExtent, Export.GetExportData());
             StatusMessage = string.Format(CultureInfo.CurrentCulture, Strings.ProjectSavedStatus, Path.GetFileName(targetPath));
             OnPropertyChanged(nameof(ProjectName));
@@ -418,6 +439,7 @@ public sealed class MainViewModel : ViewModelBase
         try
         {
             var (extent, exportData) = await _projectService.OpenProjectAsync(filePath);
+            Export.ResetProjectDefaults();
             SelectedLayer = null;
             SelectedTreeItem = null;
 
